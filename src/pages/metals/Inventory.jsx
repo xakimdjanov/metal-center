@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
 import { useT } from '../../hooks/useT';
 import { PageHeader, Badge } from '../../components/common';
-import { DataTable, Pagination } from '../../components/tables';
+import { DataCards, Pagination } from '../../components/tables';
 import { Select, FilterBar } from '../../components/forms';
 import { fmtKg, fmtMoney, fmtDate } from '../../utils/format';
 
@@ -40,29 +40,29 @@ export default function Inventory() {
   const { filters, setFilter, data, loading } = list;
 
   const metalCols = [
-    { key: 'name', title: tr('Metall'), render: (m) => <span className="font-medium text-stone-900 dark:text-stone-100">{m.name}</span> },
-    { key: 'currentStock', title: tr('Qoldiq'), render: (m) => <b className="text-stone-900 dark:text-stone-100">{fmtKg(m.currentStock)}</b> },
+    { key: 'name', title: tr('Metall'), card: 'title' },
+    { key: 'currentStock', title: tr('Qoldiq'), card: 'main', render: (m) => fmtKg(m.currentStock) },
     { key: 'avg', title: tx("O'rtacha kirim narxi"), render: (m) => fmtMoney(m.avgPurchasePrice) },
     ...(showCost ? [{ key: 'value', title: tr('Qoldiq tannarxi'), render: (m) => fmtMoney(m.stockValue) }] : []),
   ];
 
   const batchCols = [
     { key: 'batchNumber', title: tr('Partiya'), render: (p) => <span className="font-mono text-xs text-stone-700 dark:text-stone-300">{p.batchNumber}</span> },
-    { key: 'metal', title: tr('Metall'), render: (p) => p.Metal?.name },
+    { key: 'metal', title: tr('Metall'), card: 'title', render: (p) => p.Metal?.name },
     { key: 'quantity', title: tx("Boshlang'ich"), render: (p) => fmtKg(p.quantity) },
     { key: 'sold', title: tx('Sotilgan'), render: (p) => fmtKg(p.soldQuantity) },
-    { key: 'remaining', title: tx('Qolgan'), render: (p) => <b className="text-stone-900 dark:text-stone-100">{fmtKg(p.remainingQuantity)}</b> },
+    { key: 'remaining', title: tx('Qolgan'), card: 'main', render: (p) => fmtKg(p.remainingQuantity) },
     { key: 'price', title: tr('Kirim narxi'), render: (p) => fmtMoney(p.purchasePrice) },
     ...(showCost ? [{ key: 'cost', title: tr('Qoldiq tannarxi'), render: (p) => fmtMoney(p.remainingCost) }] : []),
     { key: 'date', title: tr('Kirim sanasi'), render: (p) => fmtDate(p.purchaseDate) },
-    { key: 'status', title: tr('Holat'), render: (p) => <Badge status={p.batchStatus} /> },
+    { key: 'status', title: tr('Holat'), card: 'badge', render: (p) => <Badge status={p.batchStatus} /> },
   ];
 
   return (
     <div className="space-y-8">
       <div>
         <PageHeader title={tx("Ombor")} subtitle={tx("Metall turlari bo'yicha joriy qoldiq")} />
-        <DataTable columns={metalCols} rows={metals?.filter((m) => Number(m.currentStock) > 0 || m.status === 'ACTIVE')} loading={!metals} />
+        <DataCards columns={metalCols} rows={metals?.filter((m) => Number(m.currentStock) > 0 || m.status === 'ACTIVE')} loading={!metals} />
       </div>
       <div>
         <PageHeader title={tr("Kirim partiyalari")} subtitle={tr("Har bir partiya alohida hisoblanadi")} />
@@ -72,7 +72,7 @@ export default function Inventory() {
           <Select pill icon={MdInventory2} value={filters.available || ''} onChange={(e) => setFilter('available', e.target.value)} placeholder={tr("Barcha partiyalar")}
             options={[{ value: 'true', label: tr('Faqat mavjud') }]} />
         </FilterBar>
-        <DataTable columns={batchCols} rows={data?.items} loading={loading} />
+        <DataCards columns={batchCols} rows={data?.items} loading={loading} />
         <Pagination {...(data || {})} onChange={(p) => setFilter('page', p)} />
       </div>
     </div>
