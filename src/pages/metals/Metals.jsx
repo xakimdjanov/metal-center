@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import { MdAdd, MdEdit } from 'react-icons/md';
+import { MdAdd, MdEdit, MdDeleteOutline } from 'react-icons/md';
 import { metalsApi } from '../../api';
 import { showError } from '../../api/client';
 import useFetch from '../../hooks/useFetch';
@@ -11,6 +11,7 @@ import { PageHeader, Badge, Modal } from '../../components/common';
 import { DataTable } from '../../components/tables';
 import { Input, Select, SearchInput } from '../../components/forms';
 import { fmtKg, fmtMoney, fmtDate } from '../../utils/format';
+import DeleteMetal from './DeleteMetal';
 
 const EMPTY = { name: '', category: '', salePrice: '', status: 'ACTIVE' };
 
@@ -51,6 +52,7 @@ export default function Metals() {
   const { data, loading, reload } = useFetch(metalsApi.list, { search: query });
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(null);
 
   const save = async (e) => {
     e.preventDefault();
@@ -73,7 +75,12 @@ export default function Metals() {
     { key: 'salePrice', title: tr('Sotuv narxi'), render: (m) => (m.salePrice ? fmtMoney(m.salePrice) : '—') },
     { key: 'createdAt', title: tr('Yaratilgan'), render: (m) => fmtDate(m.createdAt) },
     { key: 'status', title: tx('Holati'), render: (m) => <Badge status={m.status} /> },
-    ...(isAdmin ? [{ key: 'act', title: '', render: (m) => <button className="btn-ghost" onClick={() => setForm({ ...EMPTY, ...m, salePrice: m.salePrice || '' })}><MdEdit /></button> }] : []),
+    ...(isAdmin ? [{ key: 'act', title: '', render: (m) => (
+      <div className="flex justify-end gap-1">
+        <button className="btn-ghost" aria-label={tr('Metallni tahrirlash')} onClick={() => setForm({ ...EMPTY, ...m, salePrice: m.salePrice || '' })}><MdEdit /></button>
+        <button className="btn-ghost text-red-600 dark:text-red-400" aria-label={`O'chirish: ${m.name}`} onClick={() => setDeleting(m)}><MdDeleteOutline size={18} /></button>
+      </div>
+    ) }] : []),
   ];
 
   return (
@@ -99,6 +106,7 @@ export default function Metals() {
           </form>
         )}
       </Modal>
+      <DeleteMetal metal={deleting} onClose={() => setDeleting(null)} onDeleted={reload} />
     </div>
   );
 }

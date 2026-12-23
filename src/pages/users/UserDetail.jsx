@@ -41,7 +41,7 @@ function Timeline({ userId, action, x }) {
               <ul className="card divide-y divide-black/5 dark:divide-white/5">
                 {g.items.map((l) => {
                   const Icon = ICON[l.action] || ICON[l.module] || MdSchedule;
-                  const danger = ['OPERATION_CANCEL', 'USER_BLOCK', 'USER_DELETE'].includes(l.action);
+                  const danger = ['OPERATION_CANCEL', 'USER_BLOCK', 'USER_DELETE', 'METAL_DELETE'].includes(l.action);
                   return (
                     <li key={l.id} className="flex items-start gap-3 p-3.5">
                       <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${danger ? 'bg-red-500/15 text-red-600 dark:text-red-400' : 'bg-brand-500/15 text-brand-700 dark:text-brand-300'}`}><Icon size={18} /></span>

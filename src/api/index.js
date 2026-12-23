@@ -23,6 +23,7 @@ export const metalsApi = {
   list: (params) => data(client.get('/metals', { params })),
   create: (body) => data(client.post('/metals', body)),
   update: (id, body) => data(client.patch(`/metals/${id}`, body)),
+  remove: (id) => data(client.delete(`/metals/${id}`)),
 };
 
 const operation = (base) => ({

@@ -11,7 +11,7 @@ export const STATUS_COLORS = {
 };
 export const ACTION_LABELS = {
   LOGIN: 'Tizimga kirish', LOGOUT: 'Tizimdan chiqish',
-  METAL_CREATE: 'Metall turi yaratildi', METAL_UPDATE: "Metall o'zgartirildi",
+  METAL_CREATE: 'Metall turi yaratildi', METAL_UPDATE: "Metall o'zgartirildi", METAL_DELETE: "Metall turi o'chirildi",
   PURCHASE_CREATE: 'Metall kirimi yaratildi', SALE_CREATE: 'Metall sotildi',
   EXPENSE_CREATE: "Xarajat qo'shildi", OPERATION_CANCEL: 'Operatsiya bekor qilindi',
   USER_CREATE: 'Foydalanuvchi yaratildi', USER_UPDATE: "Foydalanuvchi o'zgartirildi",
