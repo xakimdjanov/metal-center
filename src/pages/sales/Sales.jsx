@@ -47,7 +47,7 @@ const LOCAL = {
   },
 };
 
-const EMPTY = () => ({ metalId: '', purchaseId: '', quantity: '', salePrice: '', customer: '', note: '', saleDate: localToday(), confirmLoss: false });
+const EMPTY = () => ({ metalId: '', quantity: '', salePrice: '', customer: '', note: '', saleDate: localToday(), confirmLoss: false });
 
 function SaleForm({ metals, onClose, onSaved }) {
   const { can } = useAuth();
@@ -58,21 +58,29 @@ function SaleForm({ metals, onClose, onSaved }) {
   const [busy, setBusy] = useState(false);
   const { data: batches } = useFetch(
     (p) => (p.metalId ? purchasesApi.list(p) : Promise.resolve({ items: [] })),
-    { metalId: form.metalId, available: 'true', scope: 'inventory', limit: 200 },
+    { metalId: form.metalId, available: 'true', scope: 'inventory', order: 'fifo', limit: 200 },
   );
-  const batch = batches?.items?.find((b) => String(b.id) === String(form.purchaseId));
+  const metal = metals.find((m) => String(m.id) === String(form.metalId));
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
 
   const total = mulKgPrice(form.quantity, form.salePrice);
-  const cost = batch ? mulKgPrice(form.quantity, batch.purchasePrice) : 0;
+  // Tannarx serverdagidek: eng eski kirimdan boshlab
+  let need = Number(form.quantity) || 0;
+  let cost = 0;
+  for (const b of (batches?.items || []).filter((x) => String(x.metalId) === String(form.metalId))) {
+    if (need <= 0) break;
+    const part = Math.min(need, Number(b.remainingQuantity));
+    cost += mulKgPrice(part, b.purchasePrice);
+    need = subKg(need, part);
+  }
   const profit = total - cost;
-  const left = batch ? subKg(batch.remainingQuantity, form.quantity || 0) : 0;
-  const over = batch && left < 0;
-  const loss = batch && Number(form.quantity) > 0 && Number(form.salePrice) > 0 && profit < 0;
+  const left = metal ? subKg(metal.currentStock, form.quantity || 0) : 0;
+  const over = metal && left < 0;
+  const loss = metal && Number(form.quantity) > 0 && Number(form.salePrice) > 0 && profit < 0;
 
   const chooseMetal = (id) => {
     const m = metals.find((x) => String(x.id) === String(id));
-    setForm((f) => ({ ...f, metalId: id, purchaseId: '', salePrice: m?.salePrice ? Number(m.salePrice) : f.salePrice }));
+    setForm((f) => ({ ...f, metalId: id, salePrice: m?.salePrice ? Number(m.salePrice) : f.salePrice }));
   };
 
   const submit = async (e) => {
@@ -81,8 +89,7 @@ function SaleForm({ metals, onClose, onSaved }) {
     if (loss && !form.confirmLoss) return toast.warn(tr('Zarar bilan sotishni tasdiqlang'));
     setBusy(true);
     try {
-      const { metalId, ...body } = form;
-      await salesApi.create(body);
+      await salesApi.create(form);
       toast.success(tr('Sotuv amalga oshirildi'));
       onSaved();
     } catch (err) { showError(err); } finally { setBusy(false); }
@@ -91,20 +98,15 @@ function SaleForm({ metals, onClose, onSaved }) {
 
   return (
     <form onSubmit={submit} className="space-y-4 dark:text-stone-100">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div>
         <Select label={tr('Metall turi *')} required value={form.metalId} onChange={(e) => chooseMetal(e.target.value)} placeholder={tr('Tanlang')}
           options={metals.filter((m) => Number(m.currentStock) > 0).map((m) => ({ value: m.id, label: `${m.name} (${fmtKg(m.currentStock)})` }))} />
-        <Select label={tr('Kirim partiyasi *')} required value={form.purchaseId} onChange={(e) => set('purchaseId', e.target.value)} placeholder={tr('Tanlang')}
-          options={(batches?.items || []).map((b) => ({ value: b.id, label: `${b.batchNumber} — ${fmtKg(b.remainingQuantity)}` }))} />
       </div>
-      {batch && (
-        <div className="grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded-2xl fill p-3"><div className="text-xs text-stone-500 dark:text-stone-400">{tr('Mavjud qoldiq')}</div><b>{fmtKg(batch.remainingQuantity)}</b></div>
-          <div className="rounded-2xl fill p-3"><div className="text-xs text-stone-500 dark:text-stone-400">{tr('Kirim narxi')}</div><b>{fmtMoney(batch.purchasePrice)}/kg</b></div>
-        </div>
+      {metal && (
+        <div className="flex justify-between items-center rounded-2xl fill p-3 text-sm"><span className="text-stone-500 dark:text-stone-400">{tr('Mavjud qoldiq')}</span><b className="text-base">{fmtKg(metal.currentStock)}</b></div>
       )}
       <div className="grid grid-cols-2 gap-3">
-        <Input icon={MdScale} label={tr('Sotiladigan miqdor (kg) *')} type="number" min="0.001" step="0.001" max={batch?.remainingQuantity} required value={form.quantity} onChange={(e) => set('quantity', e.target.value)} />
+        <Input icon={MdScale} label={tr('Sotiladigan miqdor (kg) *')} type="number" min="0.001" step="0.001" max={metal?.currentStock} required value={form.quantity} onChange={(e) => set('quantity', e.target.value)} />
         <Input icon={MdPayments} label={tl("Sotuv narxi (so'm/kg) *")} type="number" min="0.01" step="0.01" required value={form.salePrice} onChange={(e) => set('salePrice', e.target.value)} />
       </div>
       <div className="rounded-2xl border border-stone-200 dark:border-white/10 divide-y divide-stone-100 dark:divide-white/10 text-sm">
@@ -166,7 +168,6 @@ export default function Sales() {
     { key: 'id', title: tr('ID'), render: (s) => `#${s.id}` },
     { key: 'date', title: tr('Sana'), render: (s) => fmtDate(s.saleDate) },
     { key: 'metal', title: tr('Metall'), render: (s) => <span className="font-medium">{s.Metal?.name}</span> },
-    { key: 'batch', title: tr('Partiya'), render: (s) => <span className="font-mono text-xs">{s.Purchase?.batchNumber}</span> },
     { key: 'quantity', title: tl('Kg'), render: (s) => fmtKg(s.quantity) },
     { key: 'pp', title: tr('Kirim narxi'), render: (s) => fmtMoney(s.purchasePrice) },
     { key: 'sp', title: tr('Sotuv narxi'), render: (s) => fmtMoney(s.salePrice) },
@@ -188,7 +189,7 @@ export default function Sales() {
         {canCreate && <button className="btn-primary" onClick={() => setOpen(true)}><MdAdd /> {tr('Yangi sotuv')}</button>}
       </PageHeader>
 
-      <FilterBar list={list} placeholder={tr('Mijoz, metall, partiya')} dates>
+      <FilterBar list={list} placeholder={tr('Mijoz, metall')} dates>
         <Select pill icon={MdCategory} value={filters.metalId || ''} onChange={(e) => setFilter('metalId', e.target.value)} placeholder={tr('Barcha metallar')}
           options={(metals || []).map((m) => ({ value: m.id, label: m.name }))} />
         <Select pill icon={MdToggleOn} value={filters.status || ''} onChange={(e) => setFilter('status', e.target.value)} placeholder={tr('Barcha holatlar')}
