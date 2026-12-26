@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { toast } from 'react-toastify';
-import { MdCategory, MdDeleteOutline, MdEdit, MdLocalShipping, MdPayments, MdScale } from 'react-icons/md';
+import { MdCallSplit, MdCategory, MdDeleteOutline, MdEdit, MdLocalShipping, MdPayments, MdScale } from 'react-icons/md';
 import { purchasesApi } from '../../api';
 import { showError } from '../../api/client';
 import { useSettings } from '../../context/SettingsContext';
 import { useT } from '../../hooks/useT';
 import { Modal, CancelModal } from '../../components/common';
 import { Input, Select, Textarea } from '../../components/forms';
+import SplitForm, { splitTexts } from './SplitForm';
 import { fmtKg, fmtMoney, mulKgPrice, localToday } from '../../utils/format';
 
 const LOCAL = {
@@ -103,21 +104,26 @@ function PurchaseForm({ metals, purchase, onClose, onSaved }) {
 // Ro'yxatdagi tahrirlash va o'chirish tugmalari (faqat boshliqqa chiqariladi)
 export function PurchaseActions({ purchase, onAction }) {
   const tl = useTl();
+  const { lang } = useSettings();
+  const sort = splitTexts(lang).title;
   if (purchase.status !== 'ACTIVE') return null;
   return (
     <div className="flex justify-end gap-1">
+      {Number(purchase.remainingQuantity) > 0 && <button type="button" className="btn-ghost text-brand-700 dark:text-brand-300" title={sort} onClick={() => onAction({ type: 'split', purchase })}><MdCallSplit size={18} /> {sort}</button>}
       <button type="button" className="btn-ghost" title={tl('Tahrirlash')} aria-label={tl('Tahrirlash')} onClick={() => onAction({ type: 'edit', purchase })}><MdEdit size={18} /></button>
       <button type="button" className="btn-ghost text-red-600 dark:text-red-400" title={tl("O'chirish (sabab bilan)")} aria-label={tl("O'chirish (sabab bilan)")} onClick={() => onAction({ type: 'delete', purchase })}><MdDeleteOutline size={18} /></button>
     </div>
   );
 }
 
-// action: null | { type: 'create' } | { type: 'edit' | 'delete', purchase }
+// action: null | { type: 'create' } | { type: 'edit' | 'split' | 'delete', purchase }
 export function PurchaseModals({ action, metals, onClose, onSaved }) {
   const tr = useT();
   const tl = useTl();
   const p = action?.purchase;
+  const { lang } = useSettings();
   const deleting = action?.type === 'delete';
+  const splitting = action?.type === 'split';
 
   const doCancel = async (reason) => {
     try {
@@ -130,8 +136,11 @@ export function PurchaseModals({ action, metals, onClose, onSaved }) {
 
   return (
     <>
-      <Modal open={!!action && !deleting} title={p ? `${tl('Partiyani tahrirlash')} — ${p.batchNumber}` : tr('Yangi metall kirimi')} onClose={onClose}>
-        {action && !deleting && <PurchaseForm key={p?.id || 'new'} metals={metals} purchase={p} onClose={onClose} onSaved={onSaved} />}
+      <Modal open={!!action && !deleting && !splitting} title={p ? `${tl('Partiyani tahrirlash')} — ${p.batchNumber}` : tr('Yangi metall kirimi')} onClose={onClose}>
+        {action && !deleting && !splitting && <PurchaseForm key={p?.id || 'new'} metals={metals} purchase={p} onClose={onClose} onSaved={onSaved} />}
+      </Modal>
+      <Modal open={splitting} title={`${splitTexts(lang).title} — ${p?.batchNumber || ''}`} onClose={onClose}>
+        {splitting && <SplitForm key={p.id} metals={metals} purchase={p} onClose={onClose} onSaved={onSaved} />}
       </Modal>
       <CancelModal open={deleting} title={`${tl("Kirimni o'chirish")} — ${p?.batchNumber || ''}`} confirmText={tl("O'chirish")} onClose={onClose} onConfirm={doCancel}
         warning={deleting && (Number(p.soldQuantity) > 0 ? tl("Bu partiyadan sotuvlar mavjud. Avval bog'liq sotuvlarni bekor qiling.") : tl("Partiya bekor qilinadi, ombordan chiqariladi va tarixda saqlanadi. Sabab auditda ko'rinadi."))} />

@@ -35,6 +35,9 @@ const operation = (base) => ({
 export const purchasesApi = {
   ...operation('/purchases'),
   update: (id, body) => data(client.patch(`/purchases/${id}`, body)),
+  sorting: () => data(client.get('/purchases/sorting')),
+  applySorting: (groups) => data(client.post('/purchases/sorting', { groups })),
+  split: (id, parts) => data(client.post(`/purchases/${id}/split`, { parts })),
 };
 export const salesApi = operation('/sales');
 export const expensesApi = {

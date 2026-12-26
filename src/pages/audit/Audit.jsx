@@ -18,7 +18,7 @@ const FIELD_LABELS = {
   firstName: 'Ism', lastName: 'Familiya', mustChangePassword: 'Bir martalik parol', quantity: 'Miqdor (kg)', remainingQuantity: 'Qoldiq (kg)',
   purchasePrice: 'Kirim narxi', salePrice: 'Sotuv narxi', totalAmount: 'Jami summa', costAmount: 'Tannarx',
   profit: 'Foyda', amount: 'Summa', description: 'Izoh', reason: 'Sabab', saleDate: 'Sotuv sanasi',
-  purchaseDate: 'Kirim sanasi', expenseDate: 'Xarajat sanasi', batchNumber: 'Partiya', customer: 'Mijoz',
+  purchaseDate: 'Kirim sanasi', expenseDate: 'Xarajat sanasi', batchNumber: 'Partiya', batches: 'Partiya', customer: 'Mijoz',
   supplier: 'Yetkazib beruvchi', metalId: 'Metall ID', purchaseId: 'Kirim ID', categoryId: 'Kategoriya ID',
   salary: 'Belgilangan oylik', workerId: 'Ishchi ID', contactPhone: 'Telefon', salaryMonth: 'Qaysi oy uchun',
   createdBy: 'Kiritgan (ID)', note: 'Izoh', action: 'Amal', module: 'Modul', entityId: 'Obyekt ID',

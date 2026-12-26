@@ -10,6 +10,7 @@ import { PageHeader, Badge } from '../../components/common';
 import { DataCards, Pagination } from '../../components/tables';
 import { Select, FilterBar } from '../../components/forms';
 import { fmtKg, fmtMoney, fmtDate } from '../../utils/format';
+import AutoSort from './AutoSort';
 import { PurchaseActions, PurchaseModals } from '../purchases/PurchaseModals';
 
 const LOCAL = {
@@ -40,6 +41,8 @@ export default function Inventory() {
   const { data: metals, reload: reloadMetals } = useFetch(metalsApi.list, {});
   const list = useList(purchasesApi.list, { scope: 'inventory', status: 'ACTIVE' });
   const { filters, setFilter, data, loading, reload } = list;
+  const [version, setVersion] = useState(0); // o'zgarishdan keyin saralash taklifi qayta hisoblanadi
+  const refresh = () => { reload(); reloadMetals(); setVersion((v) => v + 1); };
   const [action, setAction] = useState(null);
 
   const metalCols = [
@@ -66,6 +69,7 @@ export default function Inventory() {
     <div className="space-y-8">
       <div>
         <PageHeader title={tx("Ombor")} subtitle={tx("Metall turlari bo'yicha joriy qoldiq")} />
+        {can('ADMIN') && <AutoSort metals={metals} version={version} onSaved={refresh} />}
         <DataCards columns={metalCols} rows={metals?.filter((m) => Number(m.currentStock) > 0 || m.status === 'ACTIVE')} loading={!metals} />
       </div>
       <div>
@@ -78,7 +82,7 @@ export default function Inventory() {
         </FilterBar>
         <DataCards columns={batchCols} rows={data?.items} loading={loading} />
         <Pagination {...(data || {})} onChange={(p) => setFilter('page', p)} />
-        <PurchaseModals action={action} metals={metals} onClose={() => setAction(null)} onSaved={() => { reload(); reloadMetals(); }} />
+        <PurchaseModals action={action} metals={metals} onClose={() => setAction(null)} onSaved={refresh} />
       </div>
     </div>
   );
