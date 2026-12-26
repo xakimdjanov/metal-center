@@ -47,6 +47,9 @@ export const expensesApi = {
 // Bekor qilish: expensesApi.cancel
 export const salariesApi = {
   workers: (params) => data(client.get('/salaries/workers', { params })),
+  createEmployee: (body) => data(client.post('/employees', body)),
+  updateEmployee: (id, body) => data(client.patch(`/employees/${id}`, body)),
+  removeEmployee: (id) => data(client.delete(`/employees/${id}`)),
   allPdf: (month) => download('/salaries/pdf', { month }, `Ishchilar_oyligi${month ? `_${month}` : ''}.pdf`),
   allExcel: (month) => download('/salaries/excel', { month }, `Ishchilar_oyligi${month ? `_${month}` : ''}.xlsx`),
   sendAll: (type, month, initData) => data(client.post('/salaries/send', { type, month, initData })),

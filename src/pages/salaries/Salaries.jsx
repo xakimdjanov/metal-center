@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { MdAdd, MdDeleteOutline, MdFileDownload, MdPayments, MdPerson, MdPictureAsPdf, MdTableView, MdVisibility } from 'react-icons/md';
+import { MdAdd, MdDeleteOutline, MdEdit, MdFileDownload, MdPersonAdd, MdPhone, MdPayments, MdPerson, MdPictureAsPdf, MdTableView, MdVisibility } from 'react-icons/md';
 import { expensesApi, salariesApi } from '../../api';
 import { showError } from '../../api/client';
 import useFetch from '../../hooks/useFetch';
@@ -19,19 +19,19 @@ const TX = {
     title: 'Ishchilar oyligi', sub: 'Qaysi oyda kim qancha olgani', give: 'Oylik berish', workerReq: 'Ishchi *', choose: 'Tanlang', month: 'Qaysi oy uchun',
     salary: 'Belgilangan oylik', salaryOpt: "Belgilangan oylik (ixtiyoriy)", salaryHint: "Oyiga qancha olishi kerakligi. O'zgartirsangiz, tanlangan oydan boshlab amal qiladi.", got: 'Olgan', gotMonth: 'Shu oyda olgan', left: 'Qolgan',
     amount: "Berilayotgan summa (so'm) *", date: 'Berilgan sana', note: 'Izoh', view: "Ko'rish", exp: 'Eksport', expTitle: 'Hamma ishchilar oyligini eksport qilish', allMonths: 'Barcha oylar', history: 'Oylik tarixi', total: 'Jami olgan', times: 'marta', noPay: "Hali oylik berilmagan", sent: 'Fayl botga yuborildi', over: "Belgilangan oylikdan ko'p berilyapti.",
-    none: "Ishchi yo'q. Avval «Foydalanuvchilar» bo'limida «Ishchi» rolida odam qo'shing.", save: 'Saqlash', cancel: 'Bekor', saved: 'Oylik berildi', del: "Oylikni o'chirish", yes: "O'chirish", warn: (s) => `${s} oylik bekor qilinadi va hisobdan chiqariladi. Sabab auditda saqlanadi.`, cancelled: 'Oylik bekor qilindi',
+    none: "Ishchi yo'q. «Ishchi qo'shish» tugmasini bosing.", add: "Ishchi qo'shish", edit: 'Ishchini tahrirlash', name: 'Ism *', role: 'Lavozim', phone: 'Telefon (ixtiyoriy)', addHint: 'Bu ishchi tizimga kirmaydi, faqat oylik hisobi yuritiladi.', fromNow: "Oylik o'zgarsa, joriy oydan boshlab amal qiladi.", savedW: 'Saqlandi', delW: "Ishchini o'chirish", delWText: (n) => `${n} o'chirilsinmi? Ro'yxatdan chiqadi, olgan oyliklari hisobotlarda saqlanadi.`, no: "Yo'q, qolsin", yesW: "Ha, o'chirish", deletedW: "O'chirildi", save: 'Saqlash', cancel: 'Bekor', saved: 'Oylik berildi', del: "Oylikni o'chirish", yes: "O'chirish", warn: (s) => `${s} oylik bekor qilinadi va hisobdan chiqariladi. Sabab auditda saqlanadi.`, cancelled: 'Oylik bekor qilindi',
   },
   uzc: {
     title: 'Ишчилар ойлиги', sub: 'Қайси ойда ким қанча олгани', give: 'Ойлик бериш', workerReq: 'Ишчи *', choose: 'Танланг', month: 'Қайси ой учун',
     salary: 'Белгиланган ойлик', salaryOpt: 'Белгиланган ойлик (ихтиёрий)', salaryHint: 'Ойига қанча олиши кераклиги. Ўзгартирсангиз, танланган ойдан бошлаб амал қилади.', got: 'Олган', gotMonth: 'Шу ойда олган', left: 'Қолган',
     amount: 'Берилаётган сумма (сўм) *', date: 'Берилган сана', note: 'Изоҳ', view: 'Кўриш', exp: 'Экспорт', expTitle: 'Ҳамма ишчилар ойлигини экспорт қилиш', allMonths: 'Барча ойлар', history: 'Ойлик тарихи', total: 'Жами олган', times: 'марта', noPay: 'Ҳали ойлик берилмаган', sent: 'Файл ботга юборилди', over: 'Белгиланган ойликдан кўп бериляпти.',
-    none: 'Ишчи йўқ. Аввал «Фойдаланувчилар» бўлимида «Ишчи» ролида одам қўшинг.', save: 'Сақлаш', cancel: 'Бекор', saved: 'Ойлик берилди', del: 'Ойликни ўчириш', yes: 'Ўчириш', warn: (s) => `${s} ойлик бекор қилинади ва ҳисобдан чиқарилади. Сабаб аудитда сақланади.`, cancelled: 'Ойлик бекор қилинди',
+    none: 'Ишчи йўқ. «Ишчи қўшиш» тугмасини босинг.', add: 'Ишчи қўшиш', edit: 'Ишчини таҳрирлаш', name: 'Исм *', role: 'Лавозим', phone: 'Телефон (ихтиёрий)', addHint: 'Бу ишчи тизимга кирмайди, фақат ойлик ҳисоби юритилади.', fromNow: 'Ойлик ўзгарса, жорий ойдан бошлаб амал қилади.', savedW: 'Сақланди', delW: 'Ишчини ўчириш', delWText: (n) => `${n} ўчирилсинми? Рўйхатдан чиқади, олган ойликлари ҳисоботларда сақланади.`, no: 'Йўқ, қолсин', yesW: 'Ҳа, ўчириш', deletedW: 'Ўчирилди', save: 'Сақлаш', cancel: 'Бекор', saved: 'Ойлик берилди', del: 'Ойликни ўчириш', yes: 'Ўчириш', warn: (s) => `${s} ойлик бекор қилинади ва ҳисобдан чиқарилади. Сабаб аудитда сақланади.`, cancelled: 'Ойлик бекор қилинди',
   },
   ru: {
     title: 'Зарплата сотрудников', sub: 'Кто и сколько получил за месяц', give: 'Выдать зарплату', workerReq: 'Сотрудник *', choose: 'Выберите', month: 'За какой месяц',
     salary: 'Оклад', salaryOpt: 'Оклад (необязательно)', salaryHint: 'Сколько должен получать в месяц. Изменение действует с выбранного месяца.', got: 'Получил', gotMonth: 'Получил за месяц', left: 'Осталось',
     amount: 'Выдаваемая сумма (сум) *', date: 'Дата выдачи', note: 'Примечание', view: 'Смотреть', exp: 'Экспорт', expTitle: 'Экспорт зарплат всех сотрудников', allMonths: 'Все месяцы', history: 'История зарплаты', total: 'Всего получил', times: 'раз', noPay: 'Зарплата ещё не выдавалась', sent: 'Файл отправлен в бот', over: 'Выдаётся больше оклада.',
-    none: 'Сотрудников нет. Сначала добавьте в разделе «Пользователи» человека с ролью «Сотрудник».', save: 'Сохранить', cancel: 'Отмена', saved: 'Зарплата выдана', del: 'Удалить зарплату', yes: 'Удалить', warn: (s) => `Выплата ${s} будет отменена и убрана из расчётов. Причина сохраняется в аудите.`, cancelled: 'Выплата отменена',
+    none: 'Сотрудников нет. Нажмите «Добавить сотрудника».', add: 'Добавить сотрудника', edit: 'Изменить сотрудника', name: 'Имя *', role: 'Должность', phone: 'Телефон (необязательно)', addHint: 'Этот сотрудник не входит в систему, ведётся только учёт зарплаты.', fromNow: 'Новый оклад действует с текущего месяца.', savedW: 'Сохранено', delW: 'Удалить сотрудника', delWText: (n) => `Удалить «${n}»? Он исчезнет из списка, выплаты останутся в отчётах.`, no: 'Нет, оставить', yesW: 'Да, удалить', deletedW: 'Удалено', save: 'Сохранить', cancel: 'Отмена', saved: 'Зарплата выдана', del: 'Удалить зарплату', yes: 'Удалить', warn: (s) => `Выплата ${s} будет отменена и убрана из расчётов. Причина сохраняется в аудите.`, cancelled: 'Выплата отменена',
   },
 };
 const money = (v) => (v === null || v === undefined ? '—' : fmtMoney(v));
@@ -83,6 +83,47 @@ function SalaryForm({ initial, x, onClose, onSaved }) {
       <div className="flex justify-end gap-2">
         <button type="button" className="btn-secondary" onClick={onClose}>{x.cancel}</button>
         <button className="btn-primary" disabled={busy || !data}>{x.save}</button>
+      </div>
+    </form>
+  );
+}
+
+// Oddiy ishchi: login va parolsiz, faqat oylik uchun
+function EmployeeForm({ employee, x, onClose, onSaved }) {
+  const [form, setForm] = useState({
+    name: employee?.name || '', role: employee?.role || 'WORKER', phone: employee?.phone || '', salary: employee?.currentSalary ? String(Number(employee.currentSalary)) : '',
+  });
+  const [busy, setBusy] = useState(false);
+  const { ROLE_LABELS } = useLabels();
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      if (employee) await salariesApi.updateEmployee(employee.workerId, form);
+      else await salariesApi.createEmployee(form);
+      toast.success(x.savedW);
+      onClose();
+      onSaved();
+    } catch (err) { showError(err); } finally { setBusy(false); }
+  };
+  return (
+    <form onSubmit={save} className="space-y-4">
+      <Input icon={MdPerson} label={x.name} required maxLength={60} value={form.name} onChange={set('name')} />
+      <div>
+        <div className="label">{x.role}</div>
+        <div className="segmented" role="group" aria-label={x.role}>
+          {['WORKER', 'ADMIN', 'ACCOUNTANT'].map((r) => (
+            <button key={r} type="button" aria-pressed={form.role === r} onClick={() => setForm({ ...form, role: r })} className={`segment flex-1 !py-2 ${form.role === r ? 'segment-on' : ''}`}>{ROLE_LABELS[r]}</button>
+          ))}
+        </div>
+      </div>
+      <Input icon={MdPhone} label={x.phone} type="tel" maxLength={20} value={form.phone} onChange={set('phone')} />
+      <Input icon={MdPayments} label={x.salaryOpt} type="number" min="0" step="0.01" value={form.salary} onChange={set('salary')} />
+      <p className="px-1 text-xs text-stone-500 dark:text-stone-400">{employee ? x.fromNow : x.addHint}</p>
+      <div className="flex justify-end gap-2">
+        <button type="button" className="btn-secondary" onClick={onClose}>{x.cancel}</button>
+        <button className="btn-primary" disabled={busy}>{x.save}</button>
       </div>
     </form>
   );
@@ -185,18 +226,29 @@ export default function Salaries() {
   const [form, setForm] = useState(null);
   const [view, setView] = useState(null);
   const [exporting, setExporting] = useState(false);
+  const [employee, setEmployee] = useState(null); // null = yopiq, {} = yangi, { workerId, ... } = tahrirlash
+  const [deleting, setDeleting] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const { can } = useAuth();
   const { ROLE_LABELS } = useLabels();
 
+  const remove = async () => {
+    setBusy(true);
+    try { await salariesApi.removeEmployee(deleting.workerId); toast.success(x.deletedW); setDeleting(null); reload(); } catch (e) { showError(e); } finally { setBusy(false); }
+  };
+
   const columns = [
-    { key: 'name', card: 'title' },
+    { key: 'name', card: 'title', render: (w) => <>{w.name}{w.phone && <a href={`tel:${w.phone}`} className="block text-xs font-normal tabular-nums text-stone-500 dark:text-stone-400">{w.phone}</a>}</> },
     { key: 'role', card: 'badge', render: (w) => <Badge>{ROLE_LABELS[w.role]}</Badge> },
     { key: 'paid', title: x.got, card: 'main', render: (w) => fmtMoney(w.paid) },
     { key: 'salary', title: x.salary, render: (w) => money(w.salary) },
     { key: 'remaining', title: x.left, render: (w) => money(w.remaining) },
     { key: 'act', card: 'actions', render: (w) => (
-      <div className="flex flex-wrap justify-between gap-1">
+      <div className="flex flex-wrap items-center">
         <button type="button" className="btn-ghost" onClick={() => setView(w)}><MdVisibility size={18} /> {x.view}</button>
-        {w.active && <button type="button" className="btn-ghost text-brand-700 dark:text-brand-300" onClick={() => setForm({ month, workerId: w.workerId })}><MdPayments size={18} /> {x.give}</button>}
+        {w.noLogin && w.active && <button type="button" className="btn-ghost !px-1.5" title={x.edit} aria-label={x.edit} onClick={() => setEmployee(w)}><MdEdit size={18} /></button>}
+        {w.noLogin && w.active && can('ADMIN') && <button type="button" className="btn-ghost !px-1.5 text-red-600 dark:text-red-400" title={x.delW} aria-label={x.delW} onClick={() => setDeleting(w)}><MdDeleteOutline size={18} /></button>}
+        {w.active && <button type="button" className="btn-ghost ml-auto text-brand-700 dark:text-brand-300" onClick={() => setForm({ month, workerId: w.workerId })}><MdPayments size={18} /> {x.give}</button>}
       </div>
     ) },
   ];
@@ -206,6 +258,7 @@ export default function Salaries() {
       <PageHeader title={x.title} subtitle={x.sub}>
         <MonthPicker value={month} onChange={setMonth} />
         <button className="btn-secondary" onClick={() => setExporting(true)}><MdFileDownload size={18} /> {x.exp}</button>
+        <button className="btn-secondary" onClick={() => setEmployee({})}><MdPersonAdd size={18} /> {x.add}</button>
         <button className="btn-primary" onClick={() => setForm({ month })}><MdAdd /> {x.give}</button>
       </PageHeader>
 
@@ -214,6 +267,16 @@ export default function Salaries() {
 
       <Modal open={!!form} title={x.give} onClose={() => setForm(null)}>
         {form && <SalaryForm initial={form} x={x} onClose={() => setForm(null)} onSaved={reload} />}
+      </Modal>
+      <Modal open={!!employee} title={employee?.workerId ? x.edit : x.add} onClose={() => setEmployee(null)}>
+        {employee && <EmployeeForm employee={employee.workerId ? employee : null} x={x} onClose={() => setEmployee(null)} onSaved={reload} />}
+      </Modal>
+      <Modal open={!!deleting} title={x.delW} onClose={() => setDeleting(null)} size="max-w-sm">
+        <p className="mb-5 text-sm text-stone-600 dark:text-stone-300">{deleting && x.delWText(deleting.name)}</p>
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className="btn-secondary !py-2.5" onClick={() => setDeleting(null)}>{x.no}</button>
+          <button type="button" className="btn-danger !py-2.5" disabled={busy} onClick={remove}>{x.yesW}</button>
+        </div>
       </Modal>
       <Modal open={exporting} title={x.expTitle} onClose={() => setExporting(false)}>
         {exporting && <ExportAll month={month} x={x} />}
