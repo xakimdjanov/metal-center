@@ -13,8 +13,9 @@ Metall savdosi uchun ombor, sotuv, xarajat va hisobotlar ilovasi. Brauzerda ham,
 | Sahifa | Nima bor | Kimga |
 |---|---|---|
 | Dashboard | Ombor, tushum, xarajat, grafiklar | hamma (ishchiga foyda ko'rinmaydi) |
-| Ombor | Metallar qoldig'i va partiyalar | hamma |
+| Ombor | Metallar qoldig'i va partiyalar (tahrirlash, o'chirish boshliqda) | hamma |
 | Metall kirimi, Sotuvlar, Xarajatlar | Ro'yxat, qo'shish, bekor qilish | hamma (buxgalter faqat ko'radi, bekor qilish boshliqda) |
+| Ishchilar oyligi | Ishchiga oylik berish, qaysi oyda kim qancha olgani | boshliq, buxgalter |
 | Metall turlari | Nomi, narxi, holati | boshliq, buxgalter |
 | Hisobotlar | Davr bo'yicha natija, PDF va Excel | boshliq, buxgalter |
 | Audit jurnali | Kim nima qilgani | boshliq, buxgalter |

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
-import { MdLock, MdPerson, MdPhone } from 'react-icons/md';
+import { MdLock, MdPayments, MdPerson, MdPhone } from 'react-icons/md';
 import { usersApi } from '../../api';
 import { showError } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
@@ -11,7 +11,7 @@ import { passwordFor } from '../../utils/password';
 import ShareAccess from './ShareAccess';
 import { userTexts } from './texts';
 
-const EMPTY = { firstName: '', phone: '+998', password: '', role: 'WORKER', status: 'ACTIVE' };
+const EMPTY = { firstName: '', phone: '+998', password: '', role: 'WORKER', status: 'ACTIVE', salary: '' };
 
 // user: null = yopiq, {} = yangi, {id, ...} = tahrirlash
 export default function UserFormModal({ user, onClose, onSaved }) {
@@ -22,7 +22,7 @@ export default function UserFormModal({ user, onClose, onSaved }) {
   const [access, setAccess] = useState(null); // saqlangach ulashiladigan bir martalik parol
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (user) setForm({ ...EMPTY, ...Object.fromEntries(['firstName', 'phone', 'role', 'status'].filter((k) => user[k]).map((k) => [k, user[k]])) });
+    if (user) setForm({ ...EMPTY, ...Object.fromEntries(['firstName', 'phone', 'role', 'status'].filter((k) => user[k]).map((k) => [k, user[k]])), salary: user.salary ? String(Number(user.salary)) : '' });
   }, [user]);
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const self = user?.id === me.id;
@@ -60,6 +60,7 @@ export default function UserFormModal({ user, onClose, onSaved }) {
             ))}
           </div>
         </div>
+        {form.role !== 'ACCOUNTANT' && <Input label={x.salary} icon={MdPayments} type="number" min="0" step="0.01" value={form.salary} onChange={(e) => set('salary', e.target.value)} />}
         <button type="button" role="switch" aria-checked={active} disabled={self} onClick={() => set('status', active ? 'BLOCKED' : 'ACTIVE')} className="fill flex w-full items-center gap-3 rounded-2xl p-3.5 text-left disabled:cursor-not-allowed disabled:opacity-60">
           <span className="flex-1"><span className="block text-sm font-medium">{x.active}</span><span className="block text-xs text-stone-500 dark:text-stone-400">{x.activeHint}</span></span>
           <span className={`h-[30px] w-[50px] shrink-0 rounded-full p-0.5 transition-colors ${active ? 'bg-brand-500' : 'bg-stone-400/50'}`}><span className={`block h-[26px] w-[26px] rounded-full bg-white shadow transition-transform ${active ? 'translate-x-5' : ''}`} /></span>

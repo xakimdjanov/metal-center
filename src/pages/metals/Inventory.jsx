@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { MdCategory, MdInventory2 } from 'react-icons/md';
 import { metalsApi, purchasesApi } from '../../api';
 import useFetch from '../../hooks/useFetch';
@@ -9,6 +10,7 @@ import { PageHeader, Badge } from '../../components/common';
 import { DataCards, Pagination } from '../../components/tables';
 import { Select, FilterBar } from '../../components/forms';
 import { fmtKg, fmtMoney, fmtDate } from '../../utils/format';
+import { PurchaseActions, PurchaseModals } from '../purchases/PurchaseModals';
 
 const LOCAL = {
   uzc: {
@@ -35,9 +37,10 @@ export default function Inventory() {
   const { lang } = useSettings();
   const tr = useT();
   const tx = (s) => LOCAL[lang]?.[s] || tr(s);
-  const { data: metals } = useFetch(metalsApi.list, {});
+  const { data: metals, reload: reloadMetals } = useFetch(metalsApi.list, {});
   const list = useList(purchasesApi.list, { scope: 'inventory', status: 'ACTIVE' });
-  const { filters, setFilter, data, loading } = list;
+  const { filters, setFilter, data, loading, reload } = list;
+  const [action, setAction] = useState(null);
 
   const metalCols = [
     { key: 'name', title: tr('Metall'), card: 'title' },
@@ -56,6 +59,7 @@ export default function Inventory() {
     ...(showCost ? [{ key: 'cost', title: tr('Qoldiq tannarxi'), render: (p) => fmtMoney(p.remainingCost) }] : []),
     { key: 'date', title: tr('Kirim sanasi'), render: (p) => fmtDate(p.purchaseDate) },
     { key: 'status', title: tr('Holat'), card: 'badge', render: (p) => <Badge status={p.batchStatus} /> },
+    ...(can('ADMIN') ? [{ key: 'act', card: 'actions', render: (p) => <PurchaseActions purchase={p} onAction={setAction} /> }] : []),
   ];
 
   return (
@@ -74,6 +78,7 @@ export default function Inventory() {
         </FilterBar>
         <DataCards columns={batchCols} rows={data?.items} loading={loading} />
         <Pagination {...(data || {})} onChange={(p) => setFilter('page', p)} />
+        <PurchaseModals action={action} metals={metals} onClose={() => setAction(null)} onSaved={() => { reload(); reloadMetals(); }} />
       </div>
     </div>
   );

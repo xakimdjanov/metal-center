@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import useFetch from './useFetch';
 
 // Ro'yxat sahifalari uchun filtr + pagination + debounce qidiruv
 export default function useList(fetcher, initial = {}) {
-  const [filters, setFilters] = useState({ page: 1, limit: 20, ...initial });
+  const [url] = useSearchParams(); // dashboard kartasidan kelganda davr URL da bo'ladi
+  const [filters, setFilters] = useState(() => ({ page: 1, limit: 20, ...initial, ...(url.get('from') && { from: url.get('from'), to: url.get('to') || '' }) }));
   const [search, setSearch] = useState('');
 
   useEffect(() => {

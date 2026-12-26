@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MdClose } from 'react-icons/md';
+import { Link } from 'react-router-dom';
+import { MdChevronRight, MdClose } from 'react-icons/md';
 import { STATUS_COLORS, STATUS_LABELS as STATUS_LABELS_UZ } from '../../utils/constants';
 import { PERIODS as PERIODS_UZ, periodRange } from '../../utils/format';
 import { useSettings } from '../../context/SettingsContext';
@@ -20,20 +21,22 @@ export function PageHeader({ title, subtitle, children }) {
   );
 }
 
-export function StatCard({ label, value, icon: Icon, tone = 'brand', hint, compact }) {
+export function StatCard({ label, value, icon: Icon, tone = 'brand', hint, compact, to }) {
   const tones = {
     brand: 'bg-brand-50 text-brand-700 dark:bg-brand-900/30 dark:text-brand-300', green: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
     red: 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-300', amber: 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300', stone: 'bg-stone-100 text-stone-700 dark:bg-white/10 dark:text-stone-200',
   };
+  const Box = to ? Link : 'div';
   return (
-    <div className={`card p-4 flex items-start gap-3 ${compact ? 'flex-col sm:flex-row' : ''}`}>
+    <Box {...(to && { to })} className={`card p-4 flex items-start gap-3 ${to ? 'relative transition hover:brightness-105 hover:-translate-y-0.5 active:scale-[.98]' : ''} ${compact ? 'flex-col sm:flex-row' : ''}`}>
       {Icon && <div className={`w-10 h-10 shrink-0 rounded-2xl grid place-items-center ${tones[tone]}`}><Icon size={20} /></div>}
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="text-xs text-stone-500 dark:text-stone-400">{label}</div>
         <div className={`tracking-tight tabular-nums font-bold text-stone-900 dark:text-stone-100 ${compact ? 'text-base' : 'text-xl'}`}>{value}</div>
         {hint && <div className="text-xs text-stone-400 dark:text-stone-500">{hint}</div>}
       </div>
-    </div>
+      {to && <MdChevronRight size={20} className="absolute right-3 top-3 text-stone-400" />}
+    </Box>
   );
 }
 

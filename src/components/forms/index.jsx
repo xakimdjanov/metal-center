@@ -3,9 +3,9 @@ import { MdClose, MdRestartAlt, MdSearch, MdVisibility, MdVisibilityOff } from '
 import { useSettings } from '../../context/SettingsContext';
 import { translate } from '../../utils/translate';
 import SelectBox from './Select';
-import { DatePicker, DateRange } from './dates';
+import { DatePicker, DateRange, MonthName, MonthPicker } from './dates';
 
-export { DateRange };
+export { DateRange, MonthName, MonthPicker };
 
 const RESET = { uz: 'Tozalash', uzc: 'Тозалаш', ru: 'Сбросить' };
 

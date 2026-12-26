@@ -32,13 +32,29 @@ const operation = (base) => ({
   cancel: (id, reason) => data(client.post(`${base}/${id}/cancel`, { reason })),
 });
 
-export const purchasesApi = operation('/purchases');
+export const purchasesApi = {
+  ...operation('/purchases'),
+  update: (id, body) => data(client.patch(`/purchases/${id}`, body)),
+};
 export const salesApi = operation('/sales');
 export const expensesApi = {
   ...operation('/expenses'),
   categories: () => data(client.get('/expense-categories')),
   createCategory: (name) => data(client.post('/expense-categories', { name })),
   updateCategory: (id, body) => data(client.patch(`/expense-categories/${id}`, body)),
+};
+
+// Bekor qilish: expensesApi.cancel
+export const salariesApi = {
+  workers: (params) => data(client.get('/salaries/workers', { params })),
+  allPdf: (month) => download('/salaries/pdf', { month }, `Ishchilar_oyligi${month ? `_${month}` : ''}.pdf`),
+  allExcel: (month) => download('/salaries/excel', { month }, `Ishchilar_oyligi${month ? `_${month}` : ''}.xlsx`),
+  sendAll: (type, month, initData) => data(client.post('/salaries/send', { type, month, initData })),
+  history: ({ id }) => data(client.get(`/salaries/workers/${id}`)),
+  pay: (body) => data(client.post('/salaries', body)),
+  pdf: (id, name) => download(`/salaries/workers/${id}/pdf`, {}, `Oylik_${name}.pdf`),
+  excel: (id, name) => download(`/salaries/workers/${id}/excel`, {}, `Oylik_${name}.xlsx`),
+  send: (id, type, initData) => data(client.post(`/salaries/workers/${id}/send`, { type, initData })),
 };
 
 export const reportsApi = {

@@ -11,6 +11,7 @@ const Inventory = lazy(() => import('./pages/metals/Inventory'));
 const Purchases = lazy(() => import('./pages/purchases/Purchases'));
 const Sales = lazy(() => import('./pages/sales/Sales'));
 const Expenses = lazy(() => import('./pages/expenses/Expenses'));
+const Salaries = lazy(() => import('./pages/salaries/Salaries'));
 const Reports = lazy(() => import('./pages/reports/Reports'));
 const Users = lazy(() => import('./pages/users/Users'));
 const UserDetail = lazy(() => import('./pages/users/UserDetail'));
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="purchases" element={<Purchases />} />
         <Route path="sales" element={<Sales />} />
         <Route path="expenses" element={<Expenses />} />
+        <Route path="salaries" element={<ProtectedRoute roles={[ADMIN, ACCOUNTANT]}><Salaries /></ProtectedRoute>} />
         <Route path="reports" element={<ProtectedRoute roles={[ADMIN, ACCOUNTANT]}><Reports /></ProtectedRoute>} />
         <Route path="audit" element={<ProtectedRoute roles={[ADMIN, ACCOUNTANT]}><Audit /></ProtectedRoute>} />
         <Route path="users" element={<ProtectedRoute roles={[ADMIN]}><Users /></ProtectedRoute>} />

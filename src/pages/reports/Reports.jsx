@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { MdPictureAsPdf, MdTableView } from 'react-icons/md';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
@@ -9,14 +10,15 @@ import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
 import { useT } from '../../hooks/useT';
 import { PageHeader, StatCard, PeriodFilter, Spinner } from '../../components/common';
+import { DataTable } from '../../components/tables';
 import { Select } from '../../components/forms';
 import { getInitData } from '../../utils/telegram';
 import { fmtMoney, fmtKg, fmtDate, periodRange } from '../../utils/format';
 
 const LOCAL = {
   uz: { Kunlik: 'Kunlik', Haftalik: 'Haftalik', Oylik: 'Oylik', Yillik: 'Yillik', Barchasi: 'Barchasi' },
-  uzc: { Kunlik: 'Кунлик', Haftalik: 'Ҳафталик', Oylik: 'Ойлик', Yillik: 'Йиллик', Barchasi: 'Барчаси', 'Hisobot botga yuborildi': 'Ҳисобот ботга юборилди' },
-  ru: { Kunlik: 'Ежедневно', Haftalik: 'Еженедельно', Oylik: 'Ежемесячно', Yillik: 'Ежегодно', Barchasi: 'Все', 'Hisobot botga yuborildi': 'Отчёт отправлен в бот' },
+  uzc: { Kunlik: 'Кунлик', Haftalik: 'Ҳафталик', Oylik: 'Ойлик', Yillik: 'Йиллик', Barchasi: 'Барчаси', 'Ishchilar oyligi': 'Ишчилар ойлиги', Ishchi: 'Ишчи', 'Qaysi oy uchun': 'Қайси ой учун', 'Belgilangan oylik': 'Белгиланган ойлик', Olgan: 'Олган', Qolgan: 'Қолган', 'Hisobot botga yuborildi': 'Ҳисобот ботга юборилди' },
+  ru: { Kunlik: 'Ежедневно', Haftalik: 'Еженедельно', Oylik: 'Ежемесячно', Yillik: 'Ежегодно', Barchasi: 'Все', 'Ishchilar oyligi': 'Зарплата сотрудников', Ishchi: 'Сотрудник', 'Qaysi oy uchun': 'За месяц', 'Belgilangan oylik': 'Оклад', Olgan: 'Получил', Qolgan: 'Осталось', 'Hisobot botga yuborildi': 'Отчёт отправлен в бот' },
 };
 
 export default function Reports() {
@@ -24,7 +26,10 @@ export default function Reports() {
   const { lang } = useSettings();
   const tr = useT();
   const loc = (text) => LOCAL[lang]?.[text] || text;
-  const [period, setPeriod] = useState({ key: 'month', ...periodRange('month') });
+  const [url] = useSearchParams(); // dashboard kartasidan kelganda davr URL da bo'ladi
+  const [period, setPeriod] = useState(() => (url.get('from')
+    ? { key: url.get('period') || 'custom', from: url.get('from'), to: url.get('to') || '' }
+    : { key: 'month', ...periodRange('month') }));
   const [extra, setExtra] = useState({ metalId: '', userId: '', operationType: '' });
   const [busy, setBusy] = useState('');
   const { data: metals } = useFetch(metalsApi.list, {});
@@ -45,6 +50,7 @@ export default function Reports() {
   const pie = r ? [
     { name: tr('Tannarx'), value: Number(r.cost), color: '#a16207' },
     { name: tr('Xarajat'), value: Number(r.expenses), color: '#b91c1c' },
+    { name: loc('Ishchilar oyligi'), value: Number(r.salaryAmount), color: '#d97706' },
     { name: tr('Sof foyda'), value: Math.max(0, Number(r.netProfit)), color: '#15803d' },
   ] : [];
 
@@ -61,7 +67,7 @@ export default function Reports() {
           <Select label={tr('Metall turi')} value={extra.metalId} onChange={(e) => setExtra({ ...extra, metalId: e.target.value })} placeholder={tr(loc('Barchasi'))}
             options={(metals || []).map((m) => ({ value: m.id, label: m.name }))} />
           <Select label={tr('Operatsiya turi (eksport)')} value={extra.operationType} onChange={(e) => setExtra({ ...extra, operationType: e.target.value })} placeholder={tr(loc('Barchasi'))}
-            options={[{ value: 'PURCHASE', label: tr('Kirimlar') }, { value: 'SALE', label: tr('Sotuvlar') }, { value: 'EXPENSE', label: tr('Xarajatlar') }]} />
+            options={[{ value: 'PURCHASE', label: tr('Kirimlar') }, { value: 'SALE', label: tr('Sotuvlar') }, { value: 'EXPENSE', label: tr('Xarajatlar') }, { value: 'SALARY', label: loc('Ishchilar oyligi') }]} />
           {can('ADMIN') && (
             <Select label={tr('Foydalanuvchi')} value={extra.userId} onChange={(e) => setExtra({ ...extra, userId: e.target.value })} placeholder={tr(loc('Barchasi'))}
               options={(users?.items || []).map((u) => ({ value: u.id, label: u.firstName }))} />
@@ -81,10 +87,11 @@ export default function Reports() {
             <StatCard tone="stone" label={tr('Sotilgan metall tannarxi')} value={fmtMoney(r.cost)} />
             <StatCard tone="brand" label={tr('Yalpi foyda')} value={fmtMoney(r.grossProfit)} />
             <StatCard tone="red" label={tr('Jami xarajatlar')} value={fmtMoney(r.expenses)} />
+            <StatCard tone="red" label={loc('Ishchilar oyligi')} value={fmtMoney(r.salaryAmount)} />
           </div>
 
           <div className={`rounded-3xl p-6 text-white dark:border dark:border-white/10 ${Number(r.netProfit) >= 0 ? 'bg-emerald-700 dark:bg-emerald-900/70' : 'bg-red-700 dark:bg-red-900/70'}`}>
-            <div className="text-sm opacity-80">{tr('Sof foyda = Tushum − Tannarx − Xarajat')}</div>
+            <div className="text-sm opacity-80">{tr('Sof foyda = Tushum − Tannarx − Xarajat − Ishchilar oyligi')}</div>
             <div className="text-3xl font-bold mt-1">{fmtMoney(r.netProfit)}</div>
             <div className="text-xs opacity-80 mt-2">{tr('Sotilmagan metall qiymati xarajat hisoblanmaydi — u ombordagi aktiv.')}</div>
           </div>
@@ -117,6 +124,17 @@ export default function Reports() {
                 {!r.byCategory.length && <li className="py-4 text-stone-400 text-center dark:text-stone-500">{tr("Ma'lumot yo'q")}</li>}
               </ul>
             </div>
+          </div>
+
+          <div>
+            <h3 className="font-semibold mb-3 text-stone-800 dark:text-stone-100">{loc('Ishchilar oyligi')}</h3>
+            <DataTable rows={r.salaries.rows.map((s) => ({ ...s, id: `${s.workerId}-${s.month}` }))} columns={[
+              { key: 'name', title: loc('Ishchi'), render: (s) => <span className="font-medium">{s.name}</span> },
+              { key: 'month', title: loc('Qaysi oy uchun'), render: (s) => s.month.split('-').reverse().join('.') },
+              { key: 'salary', title: loc('Belgilangan oylik'), render: (s) => (s.salary === null ? '—' : fmtMoney(s.salary)) },
+              { key: 'paid', title: loc('Olgan'), render: (s) => <b>{fmtMoney(s.paid)}</b> },
+              { key: 'remaining', title: loc('Qolgan'), render: (s) => (s.remaining === null ? '—' : fmtMoney(s.remaining)) },
+            ]} />
           </div>
         </>
       )}

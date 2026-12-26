@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { MdBlock, MdCategory, MdChevronLeft, MdDelete, MdDescription, MdEdit, MdLogin, MdLogout, MdMoveToInbox, MdPeople, MdPointOfSale, MdReceiptLong, MdSchedule, MdSend } from 'react-icons/md';
+import { MdBlock, MdCategory, MdChevronLeft, MdDelete, MdDescription, MdEdit, MdLogin, MdLogout, MdMoveToInbox, MdPayments, MdPeople, MdPointOfSale, MdReceiptLong, MdSchedule, MdSend } from 'react-icons/md';
 import { reportsApi, usersApi } from '../../api';
 import useFetch from '../../hooks/useFetch';
 import useList from '../../hooks/useList';
@@ -15,7 +15,7 @@ import DeleteUser from './DeleteUser';
 import ShareUser from './ShareUser';
 import { userTexts } from './texts';
 
-const ICON = { LOGIN: MdLogin, LOGOUT: MdLogout, OPERATION_CANCEL: MdBlock, PURCHASES: MdMoveToInbox, SALES: MdPointOfSale, EXPENSES: MdReceiptLong, METALS: MdCategory, USERS: MdPeople, REPORTS: MdDescription };
+const ICON = { LOGIN: MdLogin, LOGOUT: MdLogout, OPERATION_CANCEL: MdBlock, PURCHASES: MdMoveToInbox, SALES: MdPointOfSale, EXPENSES: MdReceiptLong, SALARIES: MdPayments, METALS: MdCategory, USERS: MdPeople, REPORTS: MdDescription };
 const pad = (n) => String(n).padStart(2, '0');
 const dayOf = (d) => { const x = new Date(d); return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`; };
 const clock = (d) => { const x = new Date(d); return `${pad(x.getHours())}:${pad(x.getMinutes())}`; };
@@ -109,6 +109,7 @@ export default function UserDetail() {
         <StatCard compact icon={MdMoveToInbox} tone="amber" label={x.purchases} value={fmtMoney(s.purchases.amount)} hint={`${n(s.purchases.count)} · ${fmtKg(s.purchases.kg)}`} />
         <StatCard compact icon={MdPointOfSale} tone="green" label={x.sales} value={fmtMoney(s.sales.amount)} hint={`${n(s.sales.count)} · ${fmtKg(s.sales.kg)}`} />
         <StatCard compact icon={MdReceiptLong} tone="red" label={x.expenses} value={fmtMoney(s.expenses.amount)} hint={n(s.expenses.count)} />
+        {(u.role !== 'ACCOUNTANT' || Number(s.salaryPaid) > 0) && <StatCard compact icon={MdPayments} label={x.salaryGot} value={fmtMoney(s.salaryPaid)} hint={u.salary ? `${x.salarySet}: ${fmtMoney(u.salary)}` : undefined} />}
       </div>
 
       <div className="segmented mb-4 w-fit" role="group">

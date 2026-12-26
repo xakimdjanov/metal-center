@@ -20,6 +20,7 @@ const FIELD_LABELS = {
   profit: 'Foyda', amount: 'Summa', description: 'Izoh', reason: 'Sabab', saleDate: 'Sotuv sanasi',
   purchaseDate: 'Kirim sanasi', expenseDate: 'Xarajat sanasi', batchNumber: 'Partiya', customer: 'Mijoz',
   supplier: 'Yetkazib beruvchi', metalId: 'Metall ID', purchaseId: 'Kirim ID', categoryId: 'Kategoriya ID',
+  salary: 'Belgilangan oylik', workerId: 'Ishchi ID', salaryMonth: 'Qaysi oy uchun',
   createdBy: 'Kiritgan (ID)', note: 'Izoh', action: 'Amal', module: 'Modul', entityId: 'Obyekt ID',
 };
 
@@ -31,12 +32,14 @@ const LOCAL = {
     "Izoh bo'yicha": "Izoh bo'yicha",
   },
   uzc: {
+    'Belgilangan oylik': 'Белгиланган ойлик', 'Ishchi ID': 'Ишчи ID', 'Qaysi oy uchun': 'Қайси ой учун',
     Nomi: 'Номи', Holati: 'Ҳолати', 'Xarajat sanasi': 'Харажат санаси', 'Kirim ID': 'Кирим ID',
     Ha: 'Ҳа', "Yo'q": 'Йўқ', 'Yangi holat': 'Янги ҳолат', Batafsil: 'Батафсил',
     "Kim, qachon, nima qilgani. Yozuvlarni o'zgartirish yoki o'chirish mumkin emas.": 'Ким, қачон, нима қилгани. Ёзувларни ўзгартириш ёки ўчириш мумкин эмас.',
     "Izoh bo'yicha": 'Изоҳ бўйича',
   },
   ru: {
+    'Belgilangan oylik': 'Оклад', 'Ishchi ID': 'ID сотрудника', 'Qaysi oy uchun': 'За месяц',
     Nomi: 'Название', Holati: 'Статус', 'Xarajat sanasi': 'Дата расхода', 'Kirim ID': 'ID прихода',
     Ha: 'Да', "Yo'q": 'Нет', 'Yangi holat': 'Новое состояние', Batafsil: 'Подробнее',
     "Kim, qachon, nima qilgani. Yozuvlarni o'zgartirish yoki o'chirish mumkin emas.": 'Кто, когда и что сделал. Записи нельзя изменить или удалить.',

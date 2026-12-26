@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { MdDashboard, MdInventory2, MdCategory, MdMoveToInbox, MdPointOfSale, MdReceiptLong, MdAssessment, MdPeople, MdHistory, MdClose, MdDarkMode, MdLightMode, MdLanguage } from 'react-icons/md';
+import { MdDashboard, MdInventory2, MdCategory, MdMoveToInbox, MdPointOfSale, MdReceiptLong, MdAssessment, MdPeople, MdHistory, MdPayments, MdClose, MdDarkMode, MdLightMode, MdLanguage } from 'react-icons/md';
 import { Select } from '../forms';
 import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
@@ -15,6 +15,7 @@ export const NAV = [
   { to: '/purchases', key: 'purchases', icon: MdMoveToInbox, roles: ALL },
   { to: '/sales', key: 'sales', icon: MdPointOfSale, roles: ALL },
   { to: '/expenses', key: 'expenses', icon: MdReceiptLong, roles: ALL },
+  { to: '/salaries', key: 'salaries', icon: MdPayments, roles: [ADMIN, ACCOUNTANT] },
   { to: '/metals', key: 'metals', icon: MdCategory, roles: [ADMIN, ACCOUNTANT] },
   { to: '/reports', key: 'reports', icon: MdAssessment, roles: [ADMIN, ACCOUNTANT] },
   { to: '/audit', key: 'audit', icon: MdHistory, roles: [ADMIN, ACCOUNTANT] },
