@@ -15,11 +15,11 @@ export const NAV = [
   { to: '/purchases', key: 'purchases', icon: MdMoveToInbox, roles: ALL },
   { to: '/sales', key: 'sales', icon: MdPointOfSale, roles: ALL },
   { to: '/expenses', key: 'expenses', icon: MdReceiptLong, roles: ALL },
-  { to: '/salaries', key: 'salaries', icon: MdPayments, roles: [ADMIN, ACCOUNTANT] },
-  { to: '/metals', key: 'metals', icon: MdCategory, roles: [ADMIN, ACCOUNTANT] },
-  { to: '/reports', key: 'reports', icon: MdAssessment, roles: [ADMIN, ACCOUNTANT] },
-  { to: '/audit', key: 'audit', icon: MdHistory, roles: [ADMIN, ACCOUNTANT] },
-  { to: '/users', key: 'users', icon: MdPeople, roles: [ADMIN] },
+  { to: '/salaries', key: 'salaries', icon: MdPayments, roles: ALL },
+  { to: '/metals', key: 'metals', icon: MdCategory, roles: ALL },
+  { to: '/reports', key: 'reports', icon: MdAssessment, roles: ALL },
+  { to: '/audit', key: 'audit', icon: MdHistory, roles: ALL },
+  { to: '/users', key: 'users', icon: MdPeople, roles: ALL },
 ];
 
 export default function Sidebar({ open, onClose }) {

@@ -78,7 +78,7 @@ export default function UserDetail() {
   const [share, setShare] = useState(null);
   const [del, setDel] = useState(null);
   const navigate = useNavigate();
-  const { user: me } = useAuth();
+  const { user: me, can } = useAuth();
 
   const back = <Link to="/users" className="mb-4 inline-flex items-center gap-1 rounded-full text-sm font-medium text-brand-700 dark:text-brand-300"><MdChevronLeft size={20} />{x.back}</Link>;
   if (!u) return <div>{back}{loading && <Spinner />}</div>;
@@ -94,11 +94,11 @@ export default function UserDetail() {
           <h1 className="break-words text-2xl font-bold tracking-tight">{u.firstName}</h1>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-stone-500 dark:text-stone-400"><span>{ROLE_LABELS[u.role]}</span><span className="tabular-nums">{u.phone}</span><Badge status={u.status} /></div>
         </div>
-        <div className="flex flex-wrap gap-2">
+        {can('ADMIN') && <div className="flex flex-wrap gap-2">
           {u.id !== me.id && u.status === 'ACTIVE' && <button className="btn-primary" onClick={() => setShare(u)}><MdSend /> {x.share}</button>}
           <button className="btn-secondary" onClick={() => setEdit(u)}><MdEdit /> {x.edit}</button>
           {u.id !== me.id && <button className="btn-danger" onClick={() => setDel(u)}><MdDelete /> {x.del}</button>}
-        </div>
+        </div>}
       </div>
 
       <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">

@@ -18,7 +18,8 @@ import ShareUser from './ShareUser';
 import { userTexts } from './texts';
 
 export default function Users() {
-  const { user: me } = useAuth();
+  const { user: me, can } = useAuth();
+  const isAdmin = can('ADMIN');
   const tr = useT();
   const { lang, ROLE_LABELS, STATUS_LABELS } = useLabels();
   const x = userTexts(lang);
@@ -42,7 +43,7 @@ export default function Users() {
         <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-brand-600 to-brand-800 text-white">{u.firstName?.[0]?.toUpperCase()}</span>{u.firstName}<MdChevronRight size={18} className="text-stone-400" />
       </Link>
     ) },
-    {
+    ...(isAdmin ? [{
       key: 'act', title: '', render: (u) => (
         <div className="flex">
           {u.id !== me.id && u.status === 'ACTIVE' && <button type="button" className="btn-ghost text-brand-700 dark:text-brand-300" title={x.share} aria-label={x.share} onClick={() => setShare(u)}><MdSend size={18} /></button>}
@@ -55,7 +56,7 @@ export default function Users() {
           {u.id !== me.id && <button className="btn-ghost text-red-600 dark:text-red-400" title={x.del} aria-label={x.del} onClick={() => setDel(u)}><MdDelete size={18} /></button>}
         </div>
       ),
-    },
+    }] : []),
     { key: 'role', title: tr('Rol'), render: (u) => ROLE_LABELS[u.role] },
     { key: 'status', title: tr('Holat'), render: (u) => <Badge status={u.status} /> },
     { key: 'lastLoginAt', title: x.lastLogin, render: (u) => (u.lastLoginAt ? fmtDateTime(u.lastLoginAt) : <span className="text-stone-400">{x.never}</span>) },
@@ -65,7 +66,7 @@ export default function Users() {
   return (
     <div>
       <PageHeader title={tr('Foydalanuvchilar')} subtitle={tr('Ishchilar va buxgalterlarni boshqarish')}>
-        <button className="btn-primary" onClick={() => setEdit({})}><MdAdd /> {x.create}</button>
+        {isAdmin && <button className="btn-primary" onClick={() => setEdit({})}><MdAdd /> {x.create}</button>}
       </PageHeader>
       <FilterBar list={list} placeholder={tr('Ism, telefon')}>
         <Select pill icon={MdBadge} value={filters.role || ''} onChange={(e) => setFilter('role', e.target.value)} placeholder={tr('Barcha rollar')} options={Object.entries(ROLE_LABELS).map(([value, label]) => ({ value, label }))} />

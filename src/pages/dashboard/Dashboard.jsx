@@ -3,7 +3,6 @@ import { MdInventory2, MdMoveToInbox, MdPointOfSale, MdReceiptLong, MdTrendingUp
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, CartesianGrid, AreaChart, Area, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
 import { reportsApi } from '../../api';
 import useFetch from '../../hooks/useFetch';
-import { useAuth } from '../../context/AuthContext';
 import { PageHeader, StatCard, PeriodFilter, Spinner } from '../../components/common';
 import { fmtMoney, fmtKg, fmtNum, fmtDateTime, periodRange } from '../../utils/format';
 import { useSettings } from '../../context/SettingsContext';
@@ -23,10 +22,8 @@ function ChartCard({ title, children }) {
 }
 
 export default function Dashboard() {
-  const { can } = useAuth();
   const { lang } = useSettings();
   const { ACTION_LABELS } = useLabels();
-  const showProfit = can('ADMIN', 'ACCOUNTANT');
   const [period, setPeriod] = useState({ key: 'month', ...periodRange('month') });
   const { data, loading } = useFetch(reportsApi.dashboard, { from: period.from, to: period.to });
   const L = {
@@ -50,15 +47,15 @@ export default function Dashboard() {
       </PageHeader>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-        <StatCard to="/inventory" icon={MdInventory2} label={L.stock} value={fmtKg(stock.stockKg)} hint={showProfit ? `${L.cost}: ${fmtMoney(stock.stockValue)}` : undefined} />
+        <StatCard to="/inventory" icon={MdInventory2} label={L.stock} value={fmtKg(stock.stockKg)} hint={`${L.cost}: ${fmtMoney(stock.stockValue)}`} />
         <StatCard to={link('/purchases', period)} icon={MdMoveToInbox} tone="amber" label={L.purchase} value={fmtMoney(p.purchaseAmount)} hint={fmtKg(p.purchaseKg)} />
         <StatCard to={link('/sales', period)} icon={MdPointOfSale} tone="green" label={L.revenue} value={fmtMoney(p.revenue)} hint={fmtKg(p.saleKg)} />
         <StatCard to={link('/expenses', period)} icon={MdReceiptLong} tone="red" label={L.expenses} value={fmtMoney(p.expenses)} />
-        {showProfit && <StatCard to={`/salaries${period.from ? `?month=${(period.to || period.from).slice(0, 7)}` : ''}`} icon={MdPayments} tone="amber" label={period.key === 'month' ? `${L.salary} (${L.thisMonth})` : L.salary} value={fmtMoney(p.salaryAmount)} />}
-        {showProfit && <StatCard to={link('/reports', period)} icon={MdTrendingUp} tone={Number(p.netProfit) >= 0 ? 'green' : 'red'} label={L.net} value={fmtMoney(p.netProfit)} hint={`${L.gross}: ${fmtMoney(p.grossProfit)}`} />}
+        <StatCard to={`/salaries${period.from ? `?month=${(period.to || period.from).slice(0, 7)}` : ''}`} icon={MdPayments} tone="amber" label={period.key === 'month' ? `${L.salary} (${L.thisMonth})` : L.salary} value={fmtMoney(p.salaryAmount)} />
+        <StatCard to={link('/reports', period)} icon={MdTrendingUp} tone={Number(p.netProfit) >= 0 ? 'green' : 'red'} label={L.net} value={fmtMoney(p.netProfit)} hint={`${L.gross}: ${fmtMoney(p.grossProfit)}`} />
         <StatCard to={link('/sales', day)} icon={MdToday} tone="stone" label={L.todaySales} value={fmtMoney(t.revenue)} hint={fmtKg(t.saleKg)} />
         <StatCard to={link('/expenses', day)} icon={MdToday} tone="stone" label={L.todayExp} value={fmtMoney(t.expenses)} />
-        {showProfit && <StatCard to={link('/reports', day)} icon={MdSavings} tone="stone" label={L.todayNet} value={fmtMoney(t.netProfit)} />}
+        <StatCard to={link('/reports', day)} icon={MdSavings} tone="stone" label={L.todayNet} value={fmtMoney(t.netProfit)} />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
@@ -85,23 +82,21 @@ export default function Dashboard() {
               <Legend />
               <Area type="monotone" dataKey="sale" name={L.revenueL} stroke="#30b158" fill="#30b15833" />
               <Area type="monotone" dataKey="expense" name={L.expenseL} stroke="#ff6961" fill="#ff696122" />
-              {showProfit && <Area type="monotone" dataKey="salary" name={L.salaryL} stroke="#ff9f0a" fill="#ff9f0a22" />}
+              <Area type="monotone" dataKey="salary" name={L.salaryL} stroke="#ff9f0a" fill="#ff9f0a22" />
             </AreaChart>
           </ResponsiveContainer>
         </ChartCard>
-        {showProfit && (
-          <ChartCard title={L.profit}>
-            <ResponsiveContainer>
-              <LineChart data={series}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="date" tickFormatter={dayLabel} fontSize={11} />
-                <YAxis tickFormatter={short} fontSize={11} />
-                <Tooltip {...tip} />
-                <Line type="monotone" dataKey="profit" name={L.profitL} stroke="#16a34a" strokeWidth={2} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </ChartCard>
-        )}
+        <ChartCard title={L.profit}>
+          <ResponsiveContainer>
+            <LineChart data={series}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="date" tickFormatter={dayLabel} fontSize={11} />
+              <YAxis tickFormatter={short} fontSize={11} />
+              <Tooltip {...tip} />
+              <Line type="monotone" dataKey="profit" name={L.profitL} stroke="#16a34a" strokeWidth={2} dot={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        </ChartCard>
         <ChartCard title={L.top}>
           {topMetals.length ? (
             <ResponsiveContainer>

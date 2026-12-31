@@ -34,7 +34,6 @@ const LOCAL = {
 
 export default function Inventory() {
   const { can } = useAuth();
-  const showCost = can('ADMIN', 'ACCOUNTANT');
   const { lang } = useSettings();
   const tr = useT();
   const tx = (s) => LOCAL[lang]?.[s] || tr(s);
@@ -49,7 +48,7 @@ export default function Inventory() {
     { key: 'name', title: tr('Metall'), card: 'title' },
     { key: 'currentStock', title: tr('Qoldiq'), card: 'main', render: (m) => fmtKg(m.currentStock) },
     { key: 'avg', title: tx("O'rtacha kirim narxi"), render: (m) => fmtMoney(m.avgPurchasePrice) },
-    ...(showCost ? [{ key: 'value', title: tr('Qoldiq tannarxi'), render: (m) => fmtMoney(m.stockValue) }] : []),
+    { key: 'value', title: tr('Qoldiq tannarxi'), render: (m) => fmtMoney(m.stockValue) },
   ];
 
   const batchCols = [
@@ -59,7 +58,7 @@ export default function Inventory() {
     { key: 'sold', title: tx('Sotilgan'), render: (p) => fmtKg(p.soldQuantity) },
     { key: 'remaining', title: tx('Qolgan'), card: 'main', render: (p) => fmtKg(p.remainingQuantity) },
     { key: 'price', title: tr('Kirim narxi'), render: (p) => fmtMoney(p.purchasePrice) },
-    ...(showCost ? [{ key: 'cost', title: tr('Qoldiq tannarxi'), render: (p) => fmtMoney(p.remainingCost) }] : []),
+    { key: 'cost', title: tr('Qoldiq tannarxi'), render: (p) => fmtMoney(p.remainingCost) },
     { key: 'date', title: tr('Kirim sanasi'), render: (p) => fmtDate(p.purchaseDate) },
     { key: 'status', title: tr('Holat'), card: 'badge', render: (p) => <Badge status={p.batchStatus} /> },
     ...(can('ADMIN') ? [{ key: 'act', card: 'actions', render: (p) => <PurchaseActions purchase={p} onAction={setAction} /> }] : []),

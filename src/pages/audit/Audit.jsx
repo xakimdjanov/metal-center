@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { reportsApi, usersApi } from '../../api';
 import useFetch from '../../hooks/useFetch';
 import useList from '../../hooks/useList';
-import { useAuth } from '../../context/AuthContext';
 import { useT } from '../../hooks/useT';
 import { useLabels } from '../../hooks/useLabels';
 import { PageHeader, Modal, Badge } from '../../components/common';
@@ -74,13 +73,12 @@ function DetailCard({ title, tone, data, tr, loc }) {
 }
 
 export default function Audit() {
-  const { can } = useAuth();
   const tr = useT();
   const { lang, ROLE_LABELS, ACTION_LABELS, MODULE_LABELS } = useLabels();
   const loc = (text) => LOCAL[lang]?.[text] || text;
   const list = useList(reportsApi.audit, { limit: 30 });
   const { filters, setFilter, data, loading } = list;
-  const { data: users } = useFetch((p) => (can('ADMIN') ? usersApi.list(p) : Promise.resolve({ items: [] })), { limit: 200 });
+  const { data: users } = useFetch(usersApi.list, { limit: 200 });
   const [detail, setDetail] = useState(null);
 
   const columns = [
@@ -99,10 +97,8 @@ export default function Audit() {
     <div className="text-stone-800 dark:text-stone-100">
       <PageHeader title={tr('Audit jurnali')} subtitle={tr(loc("Kim, qachon, nima qilgani. Yozuvlarni o'zgartirish yoki o'chirish mumkin emas."))} />
       <FilterBar list={list} placeholder={tr(loc("Izoh bo'yicha"))} dates>
-        {can('ADMIN') && (
-          <Select pill icon={MdPerson} value={filters.userId || ''} onChange={(e) => setFilter('userId', e.target.value)} placeholder={tr('Barcha foydalanuvchilar')}
-            options={(users?.items || []).map((u) => ({ value: u.id, label: u.firstName }))} />
-        )}
+        <Select pill icon={MdPerson} value={filters.userId || ''} onChange={(e) => setFilter('userId', e.target.value)} placeholder={tr('Barcha foydalanuvchilar')}
+          options={(users?.items || []).map((u) => ({ value: u.id, label: u.firstName }))} />
         <Select pill icon={MdBadge} value={filters.role || ''} onChange={(e) => setFilter('role', e.target.value)} placeholder={tr('Barcha rollar')} options={opts(ROLE_LABELS)} />
         <Select pill icon={MdBolt} value={filters.action || ''} onChange={(e) => setFilter('action', e.target.value)} placeholder={tr('Barcha amallar')} options={opts(ACTION_LABELS)} />
         <Select pill icon={MdWidgets} value={filters.module || ''} onChange={(e) => setFilter('module', e.target.value)} placeholder={tr('Barcha modullar')} options={opts(MODULE_LABELS)} />

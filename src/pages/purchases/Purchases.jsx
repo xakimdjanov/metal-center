@@ -21,7 +21,6 @@ export default function Purchases() {
   const tr = useT();
   const { STATUS_LABELS } = useLabels();
   const tl = (text) => LOCAL[lang]?.[text] || text;
-  const canCreate = can('ADMIN', 'WORKER');
   const isAdmin = can('ADMIN');
   const { data: metals } = useFetch(metalsApi.list, { status: 'ACTIVE' });
   const list = useList(purchasesApi.list);
@@ -45,7 +44,7 @@ export default function Purchases() {
   return (
     <div className="dark:text-stone-100">
       <PageHeader title={tr('Metall kirimi')} subtitle={tr('Sotib olingan metall partiyalari')}>
-        {canCreate && <button className="btn-primary" onClick={() => setAction({ type: 'create' })}><MdAdd /> {tr('Yangi kirim')}</button>}
+        <button className="btn-primary" onClick={() => setAction({ type: 'create' })}><MdAdd /> {tr('Yangi kirim')}</button>
       </PageHeader>
 
       <FilterBar list={list} placeholder={tr('Partiya, metall, yetkazib beruvchi')} dates>

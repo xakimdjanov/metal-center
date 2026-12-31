@@ -6,7 +6,6 @@ import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recha
 import { reportsApi, metalsApi, usersApi } from '../../api';
 import { showError } from '../../api/client';
 import useFetch from '../../hooks/useFetch';
-import { useAuth } from '../../context/AuthContext';
 import { useSettings } from '../../context/SettingsContext';
 import { useT } from '../../hooks/useT';
 import { PageHeader, StatCard, PeriodFilter, Spinner } from '../../components/common';
@@ -22,7 +21,6 @@ const LOCAL = {
 };
 
 export default function Reports() {
-  const { can } = useAuth();
   const { lang } = useSettings();
   const tr = useT();
   const loc = (text) => LOCAL[lang]?.[text] || text;
@@ -33,7 +31,7 @@ export default function Reports() {
   const [extra, setExtra] = useState({ metalId: '', userId: '', operationType: '' });
   const [busy, setBusy] = useState('');
   const { data: metals } = useFetch(metalsApi.list, {});
-  const { data: users } = useFetch((p) => (can('ADMIN') ? usersApi.list(p) : Promise.resolve({ items: [] })), { limit: 200 });
+  const { data: users } = useFetch(usersApi.list, { limit: 200 });
 
   const params = Object.fromEntries(Object.entries({ from: period.from, to: period.to, ...extra }).filter(([, v]) => v));
   const { data: r, loading } = useFetch(reportsApi.report, params);
@@ -68,10 +66,8 @@ export default function Reports() {
             options={(metals || []).map((m) => ({ value: m.id, label: m.name }))} />
           <Select label={tr('Operatsiya turi (eksport)')} value={extra.operationType} onChange={(e) => setExtra({ ...extra, operationType: e.target.value })} placeholder={tr(loc('Barchasi'))}
             options={[{ value: 'PURCHASE', label: tr('Kirimlar') }, { value: 'SALE', label: tr('Sotuvlar') }, { value: 'EXPENSE', label: tr('Xarajatlar') }, { value: 'SALARY', label: loc('Ishchilar oyligi') }]} />
-          {can('ADMIN') && (
-            <Select label={tr('Foydalanuvchi')} value={extra.userId} onChange={(e) => setExtra({ ...extra, userId: e.target.value })} placeholder={tr(loc('Barchasi'))}
-              options={(users?.items || []).map((u) => ({ value: u.id, label: u.firstName }))} />
-          )}
+          <Select label={tr('Foydalanuvchi')} value={extra.userId} onChange={(e) => setExtra({ ...extra, userId: e.target.value })} placeholder={tr(loc('Barchasi'))}
+            options={(users?.items || []).map((u) => ({ value: u.id, label: u.firstName }))} />
         </div>
       </div>
 

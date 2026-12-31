@@ -3,7 +3,6 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from './routes/ProtectedRoute';
 import MainLayout from './layouts/MainLayout';
 import Login from './pages/auth/Login';
-import { ROLES } from './utils/constants';
 
 const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'));
 const Metals = lazy(() => import('./pages/metals/Metals'));
@@ -17,8 +16,6 @@ const Users = lazy(() => import('./pages/users/Users'));
 const UserDetail = lazy(() => import('./pages/users/UserDetail'));
 const Audit = lazy(() => import('./pages/audit/Audit'));
 
-const { ADMIN, WORKER, ACCOUNTANT } = ROLES;
-
 export default function App() {
   return (
     <Routes>
@@ -26,15 +23,15 @@ export default function App() {
       <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
         <Route index element={<Dashboard />} />
         <Route path="inventory" element={<Inventory />} />
-        <Route path="metals" element={<ProtectedRoute roles={[ADMIN, ACCOUNTANT]}><Metals /></ProtectedRoute>} />
+        <Route path="metals" element={<ProtectedRoute><Metals /></ProtectedRoute>} />
         <Route path="purchases" element={<Purchases />} />
         <Route path="sales" element={<Sales />} />
         <Route path="expenses" element={<Expenses />} />
-        <Route path="salaries" element={<ProtectedRoute roles={[ADMIN, ACCOUNTANT]}><Salaries /></ProtectedRoute>} />
-        <Route path="reports" element={<ProtectedRoute roles={[ADMIN, ACCOUNTANT]}><Reports /></ProtectedRoute>} />
-        <Route path="audit" element={<ProtectedRoute roles={[ADMIN, ACCOUNTANT]}><Audit /></ProtectedRoute>} />
-        <Route path="users" element={<ProtectedRoute roles={[ADMIN]}><Users /></ProtectedRoute>} />
-        <Route path="users/:id" element={<ProtectedRoute roles={[ADMIN]}><UserDetail /></ProtectedRoute>} />
+        <Route path="salaries" element={<ProtectedRoute><Salaries /></ProtectedRoute>} />
+        <Route path="reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
+        <Route path="audit" element={<ProtectedRoute><Audit /></ProtectedRoute>} />
+        <Route path="users" element={<ProtectedRoute><Users /></ProtectedRoute>} />
+        <Route path="users/:id" element={<ProtectedRoute><UserDetail /></ProtectedRoute>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

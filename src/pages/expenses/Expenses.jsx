@@ -74,7 +74,6 @@ export default function Expenses() {
   const { lang } = useSettings();
   const tr = useT();
   const tl = (text) => LOCAL[lang]?.[text] || text;
-  const canCreate = can('ADMIN', 'WORKER');
   const isAdmin = can('ADMIN');
   const { data: cats, reload: reloadCats } = useFetch(expensesApi.categories, {});
   const list = useList(expensesApi.list);
@@ -120,7 +119,7 @@ export default function Expenses() {
     <div className="dark:text-stone-100">
       <PageHeader title={tr('Xarajatlar')} subtitle={tr('Biznes faoliyati xarajatlari')}>
         {isAdmin && <button className="btn-secondary" onClick={() => setCatOpen(true)}><MdSettings /> {tr('Kategoriyalar')}</button>}
-        {canCreate && <button className="btn-primary" onClick={() => setForm({ categoryId: '', amount: '', description: '', expenseDate: localToday() })}><MdAdd /> {tr("Xarajat qo'shish")}</button>}
+        <button className="btn-primary" onClick={() => setForm({ categoryId: '', amount: '', description: '', expenseDate: localToday() })}><MdAdd /> {tr("Xarajat qo'shish")}</button>
       </PageHeader>
 
       <FilterBar list={list} placeholder={tl("Izoh bo'yicha")} dates>

@@ -50,7 +50,6 @@ const LOCAL = {
 const EMPTY = () => ({ metalId: '', quantity: '', salePrice: '', customer: '', note: '', saleDate: localToday(), confirmLoss: false });
 
 function SaleForm({ metals, onClose, onSaved }) {
-  const { can } = useAuth();
   const { lang } = useSettings();
   const tr = useT();
   const tl = (text) => LOCAL[lang]?.[text] || text;
@@ -111,12 +110,8 @@ function SaleForm({ metals, onClose, onSaved }) {
       </div>
       <div className="rounded-2xl border border-stone-200 dark:border-white/10 divide-y divide-stone-100 dark:divide-white/10 text-sm">
         <div className="flex justify-between p-3"><span className="text-stone-500 dark:text-stone-400">{tr('Jami sotuv')}</span><b className="text-base">{fmtMoney(total)}</b></div>
-        {can('ADMIN', 'ACCOUNTANT') && (
-          <>
-            <div className="flex justify-between p-3"><span className="text-stone-500 dark:text-stone-400">{tr('Tannarx')}</span><span>{fmtMoney(cost)}</span></div>
-            <div className="flex justify-between p-3"><span className="text-stone-500 dark:text-stone-400">{tr('Yalpi foyda')}</span><b className={profit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>{profit >= 0 ? '+' : ''}{fmtMoney(profit)}</b></div>
-          </>
-        )}
+        <div className="flex justify-between p-3"><span className="text-stone-500 dark:text-stone-400">{tr('Tannarx')}</span><span>{fmtMoney(cost)}</span></div>
+        <div className="flex justify-between p-3"><span className="text-stone-500 dark:text-stone-400">{tr('Yalpi foyda')}</span><b className={profit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>{profit >= 0 ? '+' : ''}{fmtMoney(profit)}</b></div>
         <div className="flex justify-between p-3"><span className="text-stone-500 dark:text-stone-400">{tr('Qoladigan metall')}</span><b className={over ? 'text-red-600 dark:text-red-400' : ''}>{fmtKg(left)}</b></div>
       </div>
       {over && <div className="rounded-2xl bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300 text-sm p-3">{tr('Ombordagidan ortiq metall sotib bo\'lmaydi.')}</div>}
@@ -147,7 +142,6 @@ export default function Sales() {
   const tr = useT();
   const { STATUS_LABELS } = useLabels();
   const tl = (text) => LOCAL[lang]?.[text] || text;
-  const canCreate = can('ADMIN', 'WORKER');
   const isAdmin = can('ADMIN');
   const { data: metals, reload: reloadMetals } = useFetch(metalsApi.list, { status: 'ACTIVE' });
   const list = useList(salesApi.list);
@@ -172,7 +166,7 @@ export default function Sales() {
     { key: 'pp', title: tr('Kirim narxi'), render: (s) => fmtMoney(s.purchasePrice) },
     { key: 'sp', title: tr('Sotuv narxi'), render: (s) => fmtMoney(s.salePrice) },
     { key: 'total', title: tr('Jami'), render: (s) => <b>{fmtMoney(s.totalAmount)}</b> },
-    ...(can('ADMIN', 'ACCOUNTANT') ? [{ key: 'profit', title: tr('Yalpi foyda'), render: (s) => <span className={Number(s.profit) >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>{fmtMoney(s.profit)}</span> }] : []),
+    { key: 'profit', title: tr('Yalpi foyda'), render: (s) => <span className={Number(s.profit) >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}>{fmtMoney(s.profit)}</span> },
     { key: 'customer', title: tr('Mijoz'), render: (s) => s.customer || '—' },
     { key: 'creator', title: tl('Sotuvchi'), render: (s) => fullName(s.creator) },
     { key: 'status', title: tr('Holat'), render: (s) => <Badge status={s.status} /> },
@@ -186,7 +180,7 @@ export default function Sales() {
   return (
     <div className="dark:text-stone-100">
       <PageHeader title={tr('Sotuvlar')} subtitle={tl("Metall sotuvlari ro'yxati")}>
-        {canCreate && <button className="btn-primary" onClick={() => setOpen(true)}><MdAdd /> {tr('Yangi sotuv')}</button>}
+        <button className="btn-primary" onClick={() => setOpen(true)}><MdAdd /> {tr('Yangi sotuv')}</button>
       </PageHeader>
 
       <FilterBar list={list} placeholder={tr('Mijoz, metall')} dates>
