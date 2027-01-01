@@ -12,7 +12,7 @@ import { PageHeader, StatCard, PeriodFilter, Spinner } from '../../components/co
 import { DataTable } from '../../components/tables';
 import { Select } from '../../components/forms';
 import { getInitData } from '../../utils/telegram';
-import { fmtMoney, fmtKg, fmtDate, periodRange } from '../../utils/format';
+import { fmtMoney, fmtKg, fmtDate, fmtMonth, periodRange } from '../../utils/format';
 
 const LOCAL = {
   uz: { Kunlik: 'Kunlik', Haftalik: 'Haftalik', Oylik: 'Oylik', Yillik: 'Yillik', Barchasi: 'Barchasi' },
@@ -126,7 +126,7 @@ export default function Reports() {
             <h3 className="font-semibold mb-3 text-stone-800 dark:text-stone-100">{loc('Ishchilar oyligi')}</h3>
             <DataTable rows={r.salaries.rows.map((s) => ({ ...s, id: `${s.workerId}-${s.month}` }))} columns={[
               { key: 'name', title: loc('Ishchi'), render: (s) => <span className="font-medium">{s.name}</span> },
-              { key: 'month', title: loc('Qaysi oy uchun'), render: (s) => s.month.split('-').reverse().join('.') },
+              { key: 'month', title: loc('Qaysi oy uchun'), render: (s) => fmtMonth(s.month) },
               { key: 'salary', title: loc('Belgilangan oylik'), render: (s) => (s.salary === null ? '—' : fmtMoney(s.salary)) },
               { key: 'paid', title: loc('Olgan'), render: (s) => <b>{fmtMoney(s.paid)}</b> },
               { key: 'remaining', title: loc('Qolgan'), render: (s) => (s.remaining === null ? '—' : fmtMoney(s.remaining)) },

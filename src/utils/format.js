@@ -41,6 +41,17 @@ export const localToday = () => {
 
 const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
+// Hisob oyi 15-sanadan keyingi oyning 14-sanasigacha. '2026-12' = 15.12.2026 – 14.01.2027 (backend: salaryService)
+const MONTH_START = 15;
+export const monthOf = (date) => {
+  const [y, m, day] = date.split('-').map(Number);
+  return iso(new Date(y, m - (day < MONTH_START ? 2 : 1), 1)).slice(0, 7);
+};
+export const fmtMonth = (month) => {
+  const [y, m] = month.split('-').map(Number);
+  return `${fmtDate(iso(new Date(y, m - 1, MONTH_START))).slice(0, 5)} – ${fmtDate(iso(new Date(y, m, MONTH_START - 1)))}`;
+};
+
 export const PERIODS = [
   { key: 'today', label: 'Bugun' },
   { key: 'yesterday', label: 'Kecha' },
@@ -57,8 +68,8 @@ export const periodRange = (key) => {
     case 'today': return { from: iso(now), to: iso(now) };
     case 'yesterday': { const y = d(now.getFullYear(), now.getMonth(), now.getDate() - 1); return { from: iso(y), to: iso(y) }; }
     case 'week': return { from: iso(d(now.getFullYear(), now.getMonth(), now.getDate() - 6)), to: iso(now) };
-    case 'month': return { from: iso(d(now.getFullYear(), now.getMonth(), 1)), to: iso(now) };
-    case 'year': return { from: iso(d(now.getFullYear(), 0, 1)), to: iso(now) };
+    case 'month': return { from: `${monthOf(iso(now))}-${MONTH_START}`, to: iso(now) };
+    case 'year': return { from: `${monthOf(iso(now)).slice(0, 4)}-01-${MONTH_START}`, to: iso(now) };
     default: return {};
   }
 };

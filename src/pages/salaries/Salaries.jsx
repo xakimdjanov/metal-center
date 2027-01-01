@@ -11,7 +11,7 @@ import { useSettings } from '../../context/SettingsContext';
 import { PageHeader, Badge, Modal, CancelModal, Spinner } from '../../components/common';
 import { DataCards } from '../../components/tables';
 import { Field, Input, Select, Textarea, MonthPicker, MonthName } from '../../components/forms';
-import { fmtMoney, fmtDate, fullName, localToday } from '../../utils/format';
+import { fmtMoney, fmtDate, fullName, localToday, monthOf } from '../../utils/format';
 import { getInitData } from '../../utils/telegram';
 
 const TX = {
@@ -221,7 +221,7 @@ export default function Salaries() {
   const { lang } = useSettings();
   const x = TX[lang] || TX.uz;
   const [url] = useSearchParams(); // dashboard kartasidan kelganda oy URL da bo'ladi
-  const [month, setMonth] = useState(url.get('month') || localToday().slice(0, 7));
+  const [month, setMonth] = useState(url.get('month') || monthOf(localToday()));
   const { data: workers, reload } = useFetch(salariesApi.workers, { month });
   const [form, setForm] = useState(null);
   const [view, setView] = useState(null);

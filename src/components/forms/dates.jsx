@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { MdCalendarMonth, MdChevronLeft, MdChevronRight, MdClose, MdKeyboardDoubleArrowLeft, MdKeyboardDoubleArrowRight } from 'react-icons/md';
 import { useSettings } from '../../context/SettingsContext';
-import { fmtDate, localToday, periodRange } from '../../utils/format';
+import { fmtDate, fmtMonth, localToday, periodRange } from '../../utils/format';
 import Popover from './Popover';
 
 const TX = {
@@ -70,9 +70,7 @@ export function DatePicker({ id, value, onChange, label, disabled }) {
 }
 
 export function MonthName({ value }) {
-  const tx = useTx();
-  const [y, m] = value.split('-');
-  return `${tx.months[m - 1]} ${y}`;
+  return fmtMonth(value);
 }
 
 // Oy tanlash: value va onChange 'YYYY-MM'
@@ -83,7 +81,7 @@ export function MonthPicker({ value, onChange }) {
   return (
     <div className="pill">
       <button type="button" className="icon-btn !h-9 !w-9" aria-label={tx.prevM} onClick={() => go(-1)}><MdChevronLeft size={20} /></button>
-      <span className="min-w-[116px] text-center text-sm font-semibold tabular-nums" aria-live="polite"><MonthName value={value} /></span>
+      <span className="min-w-[150px] text-center text-sm font-semibold tabular-nums" aria-live="polite"><MonthName value={value} /></span>
       <button type="button" className="icon-btn !h-9 !w-9" aria-label={tx.nextM} onClick={() => go(1)}><MdChevronRight size={20} /></button>
     </div>
   );

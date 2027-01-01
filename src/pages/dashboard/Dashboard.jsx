@@ -4,7 +4,7 @@ import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, Cart
 import { reportsApi } from '../../api';
 import useFetch from '../../hooks/useFetch';
 import { PageHeader, StatCard, PeriodFilter, Spinner } from '../../components/common';
-import { fmtMoney, fmtKg, fmtNum, fmtDateTime, periodRange } from '../../utils/format';
+import { fmtMoney, fmtKg, fmtNum, fmtDate, fmtDateTime, monthOf, periodRange } from '../../utils/format';
 import { useSettings } from '../../context/SettingsContext';
 import { useLabels } from '../../hooks/useLabels';
 
@@ -42,7 +42,7 @@ export default function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={L.title} subtitle={L.sub}>
+      <PageHeader title={L.title} subtitle={period.from ? `${L.sub} · ${fmtDate(period.from)} – ${fmtDate(period.to)}` : L.sub}>
         <PeriodFilter value={period} onChange={setPeriod} />
       </PageHeader>
 
@@ -51,7 +51,7 @@ export default function Dashboard() {
         <StatCard to={link('/purchases', period)} icon={MdMoveToInbox} tone="amber" label={L.purchase} value={fmtMoney(p.purchaseAmount)} hint={fmtKg(p.purchaseKg)} />
         <StatCard to={link('/sales', period)} icon={MdPointOfSale} tone="green" label={L.revenue} value={fmtMoney(p.revenue)} hint={fmtKg(p.saleKg)} />
         <StatCard to={link('/expenses', period)} icon={MdReceiptLong} tone="red" label={L.expenses} value={fmtMoney(p.expenses)} />
-        <StatCard to={`/salaries${period.from ? `?month=${(period.to || period.from).slice(0, 7)}` : ''}`} icon={MdPayments} tone="amber" label={period.key === 'month' ? `${L.salary} (${L.thisMonth})` : L.salary} value={fmtMoney(p.salaryAmount)} />
+        <StatCard to={`/salaries${period.from ? `?month=${monthOf(period.to || period.from)}` : ''}`} icon={MdPayments} tone="amber" label={period.key === 'month' ? `${L.salary} (${L.thisMonth})` : L.salary} value={fmtMoney(p.salaryAmount)} />
         <StatCard to={link('/reports', period)} icon={MdTrendingUp} tone={Number(p.netProfit) >= 0 ? 'green' : 'red'} label={L.net} value={fmtMoney(p.netProfit)} hint={`${L.gross}: ${fmtMoney(p.grossProfit)}`} />
         <StatCard to={link('/sales', day)} icon={MdToday} tone="stone" label={L.todaySales} value={fmtMoney(t.revenue)} hint={fmtKg(t.saleKg)} />
         <StatCard to={link('/expenses', day)} icon={MdToday} tone="stone" label={L.todayExp} value={fmtMoney(t.expenses)} />
